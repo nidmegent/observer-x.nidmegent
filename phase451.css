@@ -22,8 +22,13 @@
   --p451-preview-height: 120px;
   --p451-slot-gap: 12px;
 
-  /* スポンサー表示領域の背景 */
-  --p451-background: rgba(5, 10, 18, 0.68);
+  /* スポンサー背景パネル */
+  --p451-background: rgba(8, 14, 24, 0.96);
+  --p451-bg-x: 1510px;
+  --p451-bg-y: 0px;
+  --p451-bg-width: 410px;
+  --p451-bg-height: 82px;
+  --p451-bg-border: rgba(255, 255, 255, 0.08);
    
 }
 
@@ -213,9 +218,39 @@
 }
 
 /* ==========================================
-   SPONSOR BACKGROUND
+   SPONSOR BACKGROUND PANEL
 ========================================== */
 
 #stage #p451SponsorHUD {
+  background: transparent;
+}
+
+/* 固定背景パネル */
+
+#stage:has(#p451SponsorHUD:not([hidden]))::after {
+  content: "";
+
+  position: absolute;
+
+  left: var(--p451-bg-x);
+  top: var(--p451-bg-y);
+
+  width: var(--p451-bg-width);
+  height: var(--p451-bg-height);
+
+  box-sizing: border-box;
+
   background: var(--p451-background);
+
+  border-bottom: 1px solid var(--p451-bg-border);
+
+  z-index: 39;
+
+  pointer-events: none;
+}
+
+/* ロゴは背景より前面に表示 */
+
+#stage #p451SponsorHUD {
+  z-index: 42;
 }
