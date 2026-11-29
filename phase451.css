@@ -21,6 +21,10 @@
   /* 管理画面 */
   --p451-preview-height: 120px;
   --p451-slot-gap: 12px;
+
+  /* スポンサー表示領域の背景 */
+  --p451-background: rgba(5, 10, 18, 0.68);
+   
 }
 
 /* ==========================================
@@ -206,4 +210,12 @@
   #p451SponsorHUD .p451-logo-layer {
     transition: none;
   }
+}
+
+/* ==========================================
+   SPONSOR BACKGROUND
+========================================== */
+
+#stage #p451SponsorHUD {
+  background: var(--p451-background);
 }
