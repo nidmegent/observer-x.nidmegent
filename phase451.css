@@ -39,7 +39,7 @@
 
   /* ロゴ自体の微調整 */
   --p451-logo-offset-x: 0px;
-  --p451-logo-offset-y: 0px;
+  --p451-logo-offset-y: -10px;
    
 }
 
