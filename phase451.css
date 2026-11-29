@@ -1,0 +1,209 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 4.5.1 - SPONSOR ROTATION
+========================================== */
+
+:root {
+
+  /* ロゴの切り替え演出 */
+  --p451-fade-duration: 0.6s;
+
+  /* ロゴの透明度 */
+  --p451-logo-opacity: 1;
+
+  /* ロゴの表示方法 */
+  --p451-logo-fit: contain;
+
+  /* ロゴの表示優先度 */
+  --p451-logo-z-index: 42;
+
+  /* 管理画面 */
+  --p451-preview-height: 120px;
+  --p451-slot-gap: 12px;
+}
+
+/* ==========================================
+   DISABLE OLD SPONSOR SYSTEM
+========================================== */
+
+#p45SponsorSettings,
+#p45SponsorHUD {
+  display: none !important;
+}
+
+/* ==========================================
+   ADMIN
+========================================== */
+
+#p451Panel {
+  min-width: 0;
+}
+
+#p451Panel h3 {
+  margin-top: 20px;
+}
+
+.p451-admin-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: var(--p451-preview-height);
+
+  margin-bottom: 20px;
+  padding: 18px;
+
+  background: #080e18;
+  border: 1px dashed #34495c;
+  border-radius: 4px;
+}
+
+.p451-admin-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--p451-preview-height);
+  object-fit: contain;
+}
+
+.p451-admin-preview [hidden] {
+  display: none !important;
+}
+
+#p451PreviewEmpty {
+  color: #60768a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+#p451List {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: var(--p451-slot-gap);
+}
+
+.p451-slot {
+  min-width: 0;
+
+  padding: 16px;
+
+  background: #162331;
+  border: 1px solid #2c4254;
+  border-radius: 4px;
+}
+
+.p451-slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 16px;
+
+  color: #35d3e3;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+#p451Panel .p451-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  gap: 6px;
+  margin: 0;
+
+  color: #fff;
+}
+
+#p451Panel .p451-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #35d3e3;
+}
+
+#p451Show {
+  background: #176044 !important;
+  color: #fff !important;
+}
+
+#p451Hide,
+#p451Panel .p451-delete {
+  background: #813444 !important;
+  color: #fff !important;
+}
+
+#p451Save {
+  background: #206473 !important;
+  color: #fff !important;
+}
+
+#p451Status {
+  font-size: 12px;
+  color: #35d3e3;
+}
+
+@media (max-width: 1100px) {
+  #p451List {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================
+   OBS OVERLAY
+========================================== */
+
+#p451SponsorHUD {
+  position: absolute;
+
+  left: 1540px;
+  top: 4px;
+
+  width: 350px;
+  height: 65px;
+
+  background: transparent;
+  border: 0;
+
+  opacity: var(--p451-logo-opacity);
+
+  z-index: var(--p451-logo-z-index);
+
+  pointer-events: none;
+}
+
+#p451SponsorHUD[hidden] {
+  display: none !important;
+}
+
+#p451SponsorHUD .p451-logo-layer {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: var(--p451-logo-fit);
+  object-position: center;
+
+  opacity: 0;
+
+  transition:
+    opacity var(--p451-fade-duration) ease-in-out;
+}
+
+#p451SponsorHUD .p451-logo-layer.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #p451SponsorHUD .p451-logo-layer {
+    transition: none;
+  }
+}
