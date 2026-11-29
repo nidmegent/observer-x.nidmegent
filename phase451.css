@@ -32,6 +32,14 @@
   /* 左側の斜めカット */
   --p451-bg-cut: 90px;
   --p451-bg-bar-height: 82px;
+
+  /* ロゴの表示枠内での位置 */
+  --p451-logo-align-x: 100%;
+  --p451-logo-align-y: 0%;
+
+  /* ロゴ自体の微調整 */
+  --p451-logo-offset-x: 0px;
+  --p451-logo-offset-y: 0px;
    
 }
 
@@ -256,4 +264,19 @@
 
   z-index: 39;
   pointer-events: none;
+}
+
+/* ==========================================
+   SPONSOR LOGO POSITION CUSTOMIZER
+========================================== */
+
+#p451SponsorHUD .p451-logo-layer {
+  object-position:
+    var(--p451-logo-align-x)
+    var(--p451-logo-align-y);
+
+  transform: translate(
+    var(--p451-logo-offset-x),
+    var(--p451-logo-offset-y)
+  );
 }
