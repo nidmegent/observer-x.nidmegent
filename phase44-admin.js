@@ -7,6 +7,7 @@
 const P44_MENUS = [
   ["match", "◈", "MATCH CONTROL", "試合進行"],
   ["team", "▦", "TEAM SETTINGS", "大会・チーム設定"],
+  ["veto", "◇", "MAP VETO", "マップ選択・攻守設定"],
   ["icons", "▧", "PLAYER ICONS", "選手画像設定"],
   ["stats", "▥", "PLAYER STATS", "選手ステータス"],
   ["history", "◷", "ROUND HISTORY", "ラウンド履歴"],
@@ -231,37 +232,49 @@ function initializeP44() {
       .appendChild(originalScoreB);
   }
 
-  /* ===== EXISTING PHASE PANELS / FIX ===== */
+/* ===== EXISTING PHASE PANELS / FIX ===== */
 
-  const panelRoutes = [
-    [".phase3-panel", "match"],
-    ["#p34AdminPanel", "match"],
-    ["#p39Panel", "match"],
-    [".p32-panel", "match"],
-    [".p33-panel", "match"],
+const panelRoutes = [
 
-    ["#p35Panel", "icons"],
-    ["#p36Panel", "hud"],
-    ["#p37Panel", "theme"],
-    ["#p38Panel", "stats"],
-    ["#p43Panel", "history"]
-  ];
+  [".phase3-panel", "match"],
+  ["#p34AdminPanel", "match"],
+  ["#p39Panel", "match"],
+  [".p32-panel", "match"],
+  [".p33-panel", "match"],
 
-  function collectPhasePanels() {
-    for (const [selector, key] of panelRoutes) {
-      const element = document.querySelector(selector);
+  ["#p35Panel", "icons"],
+  ["#p36Panel", "hud"],
+  ["#p37Panel", "theme"],
+  ["#p38Panel", "stats"],
+  ["#p43Panel", "history"],
 
-      if (!element || !pageMap[key]) {
-        continue;
-      }
+  /* PHASE 6.0.1 - MAP VETO */
 
-      if (element.parentElement !== pageMap[key]) {
-        pageMap[key].appendChild(element);
-      }
+  ["#p60Panel", "veto"]
+
+];
+
+function collectPhasePanels() {
+
+  for (const [selector, key] of panelRoutes) {
+
+    const element = document.querySelector(selector);
+
+    if (!element || !pageMap[key]) {
+      continue;
     }
+
+    if (element.parentElement !== pageMap[key]) {
+
+      pageMap[key].appendChild(element);
+
+    }
+
   }
 
-  collectPhasePanels();
+}
+
+collectPhasePanels();
 
   /* ===== SYSTEM SETTINGS ===== */
 
