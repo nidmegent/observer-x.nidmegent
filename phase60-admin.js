@@ -1470,3 +1470,451 @@ if (document.readyState === "loading") {
   initAdmin();
 
 }
+
+/* ==========================================
+   PHASE 6.0.1 - BACKGROUND SETTINGS
+========================================== */
+
+import { child, update } from
+  "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+const p601BackgroundRef = child(
+
+  matchRef,
+
+  "mapVetoBackground"
+
+);
+
+let p601BackgroundDirty = false;
+
+let p601BackgroundBusy = false;
+
+let p601BackgroundReady = false;
+
+let p601BackgroundData = {};
+
+
+/* ==========================================
+   CREATE BACKGROUND SETTINGS
+========================================== */
+
+function p601MountBackgroundSettings() {
+
+  if ($("p601BackgroundSettings")) {
+
+    return true;
+
+  }
+
+  const parent = $("p60Panel");
+
+  if (!parent) return false;
+
+  const section = document.createElement("section");
+
+  section.id = "p601BackgroundSettings";
+
+  section.innerHTML = `
+
+    <h3>MAP VETO BACKGROUND</h3>
+
+    <div class="p60-admin-field">
+
+      <label for="p601BackgroundURL">
+
+        BACKGROUND IMAGE URL
+
+      </label>
+
+      <input
+
+        type="url"
+
+        id="p601BackgroundURL"
+
+        placeholder="https://..."
+
+      >
+
+    </div>
+
+    <div id="p601BackgroundPreview"></div>
+
+    <div class="p60-admin-field">
+
+      <label for="p601BackgroundDarkness">
+
+        BACKGROUND DARKNESS
+
+        <span id="p601DarknessValue">45%</span>
+
+      </label>
+
+      <input
+
+        type="range"
+
+        id="p601BackgroundDarkness"
+
+        min="0"
+
+        max="100"
+
+        step="1"
+
+        value="45"
+
+      >
+
+    </div>
+
+    <div class="p60-admin-actions">
+
+      <button
+
+        type="button"
+
+        id="p601SaveBackground"
+
+      >
+
+        SAVE BACKGROUND
+
+      </button>
+
+      <button
+
+        type="button"
+
+        id="p601ResetBackground"
+
+      >
+
+        RESET BACKGROUND
+
+      </button>
+
+    </div>
+
+    <div id="p601BackgroundStatus"></div>
+
+  `;
+
+  parent.appendChild(section);
+
+  $("p601BackgroundURL").addEventListener(
+
+    "input",
+
+    () => {
+
+      p601BackgroundDirty = true;
+
+      p601UpdatePreview();
+
+    }
+
+  );
+
+  $("p601BackgroundDarkness").addEventListener(
+
+    "input",
+
+    () => {
+
+      p601BackgroundDirty = true;
+
+      p601UpdatePreview();
+
+    }
+
+  );
+
+  $("p601SaveBackground").addEventListener(
+
+    "click",
+
+    () => p601SaveBackground(false)
+
+  );
+
+  $("p601ResetBackground").addEventListener(
+
+    "click",
+
+    () => p601SaveBackground(true)
+
+  );
+
+  return true;
+
+}
+
+
+/* ==========================================
+   PREVIEW
+========================================== */
+
+function p601UpdatePreview() {
+
+  const url = safeUrl(
+
+    $("p601BackgroundURL").value.trim()
+
+  );
+
+  const darkness = Number(
+
+    $("p601BackgroundDarkness").value
+
+  );
+
+  $("p601DarknessValue").textContent =
+
+    `${darkness}%`;
+
+  const preview = $("p601BackgroundPreview");
+
+  const opacity = darkness / 100;
+
+  preview.style.backgroundImage = url
+
+    ? `linear-gradient(
+        rgba(8,14,24,${opacity}),
+        rgba(8,14,24,${opacity})
+      ), url(${JSON.stringify(url)})`
+
+    : `linear-gradient(
+        115deg,
+        #14252e,
+        #080e18 50%,
+        #281a25
+      )`;
+
+}
+
+
+/* ==========================================
+   SYNC SETTINGS
+========================================== */
+
+function p601SyncBackground() {
+
+  if (!$("p601BackgroundSettings")) return;
+
+  const disabled =
+
+    !signedIn ||
+
+    !p601BackgroundReady ||
+
+    p601BackgroundBusy;
+
+  [
+
+    "p601BackgroundURL",
+
+    "p601BackgroundDarkness",
+
+    "p601SaveBackground",
+
+    "p601ResetBackground"
+
+  ].forEach(id => {
+
+    $(id).disabled = disabled;
+
+  });
+
+  if (p601BackgroundDirty) return;
+
+  $("p601BackgroundURL").value =
+
+    p601BackgroundData.imageUrl || "";
+
+  $("p601BackgroundDarkness").value =
+
+    p601BackgroundData.darkness ?? 45;
+
+  p601UpdatePreview();
+
+}
+
+
+/* ==========================================
+   SAVE / RESET BACKGROUND
+========================================== */
+
+async function p601SaveBackground(reset = false) {
+
+  if (
+
+    !signedIn ||
+
+    !p601BackgroundReady ||
+
+    p601BackgroundBusy
+
+  ) return;
+
+  const rawUrl =
+
+    $("p601BackgroundURL").value.trim();
+
+  const url = reset ? "" : safeUrl(rawUrl);
+
+  const status = $("p601BackgroundStatus");
+
+  if (!reset && rawUrl && !url) {
+
+    status.textContent =
+
+      "HTTPSの画像URLを入力してください";
+
+    return;
+
+  }
+
+  if (reset && !confirm(
+
+    "背景画像を初期設定に戻しますか？"
+
+  )) return;
+
+  const settings = {
+
+    imageUrl: url,
+
+    darkness: reset
+
+      ? 45
+
+      : Number($("p601BackgroundDarkness").value)
+
+  };
+
+  p601BackgroundBusy = true;
+
+  p601SyncBackground();
+
+  try {
+
+    await update(
+
+      p601BackgroundRef,
+
+      settings
+
+    );
+
+    p601BackgroundData = settings;
+
+    p601BackgroundDirty = false;
+
+    status.textContent = reset
+
+      ? "背景を初期設定に戻しました"
+
+      : "背景画像を保存しました";
+
+  } catch (error) {
+
+    status.textContent =
+
+      `保存失敗: ${error.message}`;
+
+  } finally {
+
+    p601BackgroundBusy = false;
+
+    p601SyncBackground();
+
+  }
+
+}
+
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+function p601InitBackgroundSettings() {
+
+  if (!p601MountBackgroundSettings()) {
+
+    const observer = new MutationObserver(() => {
+
+      if (p601MountBackgroundSettings()) {
+
+        observer.disconnect();
+
+        p601SyncBackground();
+
+      }
+
+    });
+
+    observer.observe(document.body, {
+
+      childList: true,
+
+      subtree: true
+
+    });
+
+  }
+
+  onAuthStateChanged(auth, () => {
+
+    p601SyncBackground();
+
+  });
+
+  onValue(p601BackgroundRef, snapshot => {
+
+    p601BackgroundData = snapshot.val() || {};
+
+    p601BackgroundReady = true;
+
+    p601SyncBackground();
+
+  }, error => {
+
+    p601BackgroundReady = false;
+
+    p601SyncBackground();
+
+    const status = $("p601BackgroundStatus");
+
+    if (status) {
+
+      status.textContent =
+
+        `接続エラー: ${error.message}`;
+
+    }
+
+  });
+
+  p601SyncBackground();
+
+}
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+
+    "DOMContentLoaded",
+
+    p601InitBackgroundSettings,
+
+    { once: true }
+
+  );
+
+} else {
+
+  p601InitBackgroundSettings();
+
+}
