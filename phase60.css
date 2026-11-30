@@ -1403,3 +1403,117 @@ body.p60-overlay-page {
   }
 
 }
+
+/* ==========================================
+   OBSERVER X
+   PHASE 6.0.1 - MAP VETO DESIGN FIX
+========================================== */
+
+/* CUSTOM BACKGROUND */
+
+:root {
+
+  --p601-background-image: none;
+  --p601-background-darkness: .45;
+
+}
+
+/* BACKGROUND IMAGE */
+
+#stage.p60-stage {
+
+  background-image:
+
+    linear-gradient(
+      rgba(8,14,24,var(--p601-background-darkness)),
+      rgba(8,14,24,var(--p601-background-darkness))
+    ),
+
+    var(--p601-background-image),
+
+    linear-gradient(
+      115deg,
+      color-mix(in srgb,var(--team-a) 13%,#080e18),
+      #080e18 50%,
+      color-mix(in srgb,var(--team-b) 13%,#080e18)
+    );
+
+  background-size: cover;
+
+  background-position: center;
+
+  background-repeat: no-repeat;
+
+}
+
+/* REMOVE STATUS */
+
+#stage #p60Status {
+
+  display: none !important;
+
+}
+
+/* REMOVE FOOTER TEXT */
+
+#stage #p60Footer {
+
+  font-size: 0 !important;
+
+  color: transparent !important;
+
+}
+
+/* KEEP TEAM COLOR LINE */
+
+#stage #p60Footer::before {
+
+  display: block;
+
+}
+
+/* BACKGROUND SETTINGS */
+
+#p60Panel #p601BackgroundSettings {
+
+  margin-top: 24px;
+
+  padding: 20px;
+
+  background: #080e18;
+
+  border: 1px solid #354859;
+
+  border-radius: 8px;
+
+}
+
+#p60Panel #p601BackgroundPreview {
+
+  width: 100%;
+
+  max-width: 640px;
+
+  aspect-ratio: 16 / 9;
+
+  margin: 16px 0;
+
+  background-color: #101925;
+
+  background-size: cover;
+
+  background-position: center;
+
+  border: 1px solid #354859;
+
+  border-radius: 6px;
+
+}
+
+#p60Panel #p601BackgroundDarkness {
+
+  padding: 0;
+
+  accent-color: #35d3e3;
+
+}
