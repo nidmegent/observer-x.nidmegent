@@ -1517,3 +1517,23 @@ body.p60-overlay-page {
   accent-color: #35d3e3;
 
 }
+
+@media (min-width: 1000px) {
+
+  #controlPanel > #p60Panel {
+
+    box-sizing: border-box;
+
+    margin-left: 232px !important;
+
+    margin-right: 16px !important;
+
+    width: auto !important;
+
+    min-width: 0 !important;
+
+    max-width: none !important;
+
+  }
+
+}
