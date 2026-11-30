@@ -898,46 +898,161 @@ body {
 }
 
 /* ==========================================
-   PHASE 5.0.1
-   REMOVE BRANDING
+   OBSERVER X
+   PHASE 5.0.1 - FLAT DESIGN
 ========================================== */
 
-/* 左下のOBSERVER Xを削除 */
+:root {
 
-#stage #p50FooterLeft {
-  display: none !important;
-}
+  /* TOP BAR */
 
-/* スポンサーロゴを削除 */
+  --p50-top-height: 24px;
+  --p50-top-background: #080e18;
 
-#stage #p451SponsorHUD {
-  display: none !important;
-}
+  /* TEAM HEADER */
 
-/* スポンサー背景装飾を削除 */
+  --p50-team-y: 24px;
+  --p50-team-width: 840px;
+  --p50-team-height: 130px;
 
-#stage::after {
-  display: none !important;
-}
+  --p50-team-cut: 0px;
+  --p50-team-padding: 0px;
 
-/* 右下の文字位置を維持 */
+  --p50-panel-opacity: 1;
 
-#stage #p50FooterRight {
-  margin-left: auto;
+  --p50-team-name-size: 36px;
+  --p50-team-label-size: 14px;
+
+  /* HEADER COLOR */
+
+  --p501-header-background: #080e18;
+  --p501-header-line-height: 4px;
+
 }
 
 /* ==========================================
-   PHASE 5.0.1 - BRANDING REMOVE
+   TOP BAR
 ========================================== */
 
-#stage #p50FooterLeft {
-  visibility: hidden !important;
+#stage #p50TopBar {
+
+  background: var(--p50-top-background);
+
+  border: none;
+  box-shadow: none;
+
 }
+
+/* ==========================================
+   FLAT TEAM HEADER
+========================================== */
+
+#stage .p50-team,
+#stage.p50-swapped .p50-team {
+
+  background: var(--p501-header-background);
+
+  clip-path: none !important;
+
+  padding: 0 24px !important;
+
+  border-radius: 0;
+  box-shadow: none;
+
+  border: none;
+
+  border-bottom:
+    var(--p501-header-line-height)
+    solid var(--p50-accent);
+
+}
+
+/* TEAM CONTENT */
+
+#stage .p50-team-content {
+
+  width: 100%;
+
+  text-align: center;
+
+}
+
+/* TEAM LABEL */
+
+#stage .p50-team-label {
+
+  margin-bottom: 8px;
+
+  font-weight: 900;
+
+  letter-spacing: 4px;
+
+}
+
+/* TEAM NAME */
+
+#stage .p50-team-name {
+
+  color: #ffffff;
+
+  font-weight: 900;
+
+  text-shadow: none;
+
+}
+
+/* ==========================================
+   REMOVE TIMER DECORATION
+========================================== */
+
+#stage #p50TimerFrame {
+
+  display: none !important;
+
+}
+
+/* ==========================================
+   REMOVE BRANDING
+========================================== */
+
+/* OBSERVER X */
+
+#stage #p50FooterLeft {
+
+  display: none !important;
+
+}
+
+/* SPONSOR LOGO */
 
 #stage #p451SponsorHUD {
+
   display: none !important;
+
 }
 
+/* SPONSOR BACKGROUND */
+
 #stage::after {
+
   display: none !important;
+
+}
+
+/* FOOTER RIGHT */
+
+#stage #p50FooterRight {
+
+  margin-left: auto;
+
+}
+
+/* FOOTER CENTER */
+
+#stage #p50MapInfo {
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
 }
