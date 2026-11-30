@@ -747,3 +747,57 @@ if (document.readyState === "loading") {
   initOverlay();
 
 }
+
+/* ==========================================
+   PHASE 6.0.1 - CUSTOM BACKGROUND
+========================================== */
+
+function p601RenderBackground(data) {
+
+  const settings = data?.mapVetoBackground || {};
+
+  const url = safeUrl(settings.imageUrl);
+
+  const rawDarkness = Number(
+    settings.darkness ?? 45
+  );
+
+  const darkness = Number.isFinite(rawDarkness)
+
+    ? Math.max(0, Math.min(100, rawDarkness)) / 100
+
+    : 0.45;
+
+  const root = document.documentElement;
+
+  root.style.setProperty(
+
+    "--p601-background-image",
+
+    url
+      ? `url(${JSON.stringify(url)})`
+      : "none"
+
+  );
+
+  root.style.setProperty(
+
+    "--p601-background-darkness",
+
+    url ? darkness : 0
+
+  );
+
+}
+
+if (
+  document.body.classList.contains("p60-overlay-page")
+) {
+
+  onValue(matchRef, snapshot => {
+
+    p601RenderBackground(snapshot.val() || {});
+
+  });
+
+}
