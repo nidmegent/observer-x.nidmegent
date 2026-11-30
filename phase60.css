@@ -1,0 +1,1405 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 6.0 - MAP VETO DESIGN
+========================================== */
+
+:root {
+
+  /* TEAM COLORS */
+
+  --team-a: #35d3e3;
+  --team-b: #ff5369;
+
+  --p60-gold: #e6c36b;
+
+  --p60-panel: #080e18;
+
+  --p60-veto-color: #ff5369;
+
+
+  /* BACKGROUND */
+
+  --p60-background: #080e18;
+
+  --p60-background-image: none;
+
+
+  /* TOP BAR */
+
+  --p60-top-height: 54px;
+
+  --p60-tournament-size: 20px;
+
+
+  /* TITLE */
+
+  --p60-title-y: 80px;
+
+  --p60-title-size: 70px;
+
+  --p60-format-y: 174px;
+
+  --p60-format-size: 22px;
+
+
+  /* TEAM HEADER */
+
+  --p60-team-y: 226px;
+
+  --p60-team-height: 104px;
+
+  --p60-team-width: 832px;
+
+  --p60-team-name-size: 40px;
+
+
+  /* CONTENT POSITION */
+
+  --p60-content-x: 48px;
+
+  --p60-content-y: 360px;
+
+  --p60-content-width: 1824px;
+
+  --p60-column-gap: 48px;
+
+  --p60-section-label-height: 48px;
+
+
+  /* VETO LIST */
+
+  --p60-veto-width: 436px;
+
+  --p60-veto-gap: 14px;
+
+  --p60-veto-height-bo1: 88px;
+
+  --p60-veto-height-bo3: 138px;
+
+  --p60-veto-info-height: 34px;
+
+  --p60-veto-team-size: 18px;
+
+  --p60-veto-map-size: 20px;
+
+  --p60-veto-text-bo1: 32px;
+
+  --p60-veto-text-bo3: 48px;
+
+  --p60-veto-darkness: .65;
+
+
+  /* PICK MAPS */
+
+  --p60-pick-gap: 22px;
+
+  --p60-pick-info-height: 80px;
+
+  --p60-pick-name-bo1: 108px;
+
+  --p60-pick-name-bo3: 64px;
+
+  --p60-pick-text-bo1: 28px;
+
+  --p60-pick-text-bo3: 18px;
+
+  --p60-pick-image-fit: cover;
+
+  --p60-pick-image-position: center;
+
+  --p60-pick-border: 3px;
+
+
+  /* STATUS */
+
+  --p60-status-y: 1010px;
+
+  --p60-status-size: 16px;
+
+
+  /* FOOTER */
+
+  --p60-footer-height: 44px;
+
+  --p60-footer-size: 18px;
+
+}
+
+
+/* ==========================================
+   OVERLAY BASE
+========================================== */
+
+body.p60-overlay-page {
+
+  margin: 0;
+  padding: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  font-family: Arial, "Noto Sans JP", sans-serif;
+
+  color: #fff;
+
+}
+
+.p60-overlay-page * {
+
+  box-sizing: border-box;
+
+}
+
+.p60-stage {
+
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 1920px;
+  height: 1080px;
+
+  transform-origin: center;
+
+  overflow: hidden;
+
+  background:
+
+    var(--p60-background-image),
+
+    linear-gradient(
+
+      115deg,
+
+      color-mix(
+        in srgb,
+        var(--team-a) 13%,
+        var(--p60-background)
+      ),
+
+      var(--p60-background) 50%,
+
+      color-mix(
+        in srgb,
+        var(--team-b) 13%,
+        var(--p60-background)
+      )
+
+    );
+
+  background-size: cover;
+
+  background-position: center;
+
+}
+
+.p60-stage::before {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: repeating-linear-gradient(
+
+    125deg,
+
+    transparent 0px,
+
+    transparent 155px,
+
+    rgba(255,255,255,.025) 156px,
+
+    transparent 158px
+
+  );
+
+  pointer-events: none;
+
+}
+
+
+/* ==========================================
+   BO1 / BO3 SIZE SYSTEM
+========================================== */
+
+.p60-stage[data-format="1"] {
+
+  --p60-veto-height:
+    var(--p60-veto-height-bo1);
+
+  --p60-veto-count: 6;
+
+  --p60-pick-count: 1;
+
+  --p60-veto-text-size:
+    var(--p60-veto-text-bo1);
+
+  --p60-pick-name-size:
+    var(--p60-pick-name-bo1);
+
+  --p60-pick-text-size:
+    var(--p60-pick-text-bo1);
+
+}
+
+.p60-stage[data-format="3"] {
+
+  --p60-veto-height:
+    var(--p60-veto-height-bo3);
+
+  --p60-veto-count: 4;
+
+  --p60-pick-count: 3;
+
+  --p60-veto-text-size:
+    var(--p60-veto-text-bo3);
+
+  --p60-pick-name-size:
+    var(--p60-pick-name-bo3);
+
+  --p60-pick-text-size:
+    var(--p60-pick-text-bo3);
+
+}
+
+.p60-stage {
+
+  --p60-list-height: calc(
+
+    var(--p60-veto-height) *
+    var(--p60-veto-count)
+
+    +
+
+    var(--p60-veto-gap) *
+    (var(--p60-veto-count) - 1)
+
+  );
+
+}
+
+
+/* ==========================================
+   TOP BAR
+========================================== */
+
+#p60TopBar {
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+
+  height: var(--p60-top-height);
+
+  background: rgba(5,10,18,.85);
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 40px;
+
+}
+
+#p60Tournament {
+
+  font-size: var(--p60-tournament-size);
+
+  font-weight: 900;
+
+  letter-spacing: 3px;
+
+  color: #a8bccc;
+
+}
+
+
+/* ==========================================
+   TITLE
+========================================== */
+
+#p60Title {
+
+  position: absolute;
+
+  top: var(--p60-title-y);
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: var(--p60-title-size);
+
+  font-weight: 900;
+
+  letter-spacing: 12px;
+
+  white-space: nowrap;
+
+}
+
+#p60Format {
+
+  position: absolute;
+
+  top: var(--p60-format-y);
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: var(--p60-format-size);
+
+  font-weight: 900;
+
+  letter-spacing: 8px;
+
+  color: #9caebd;
+
+}
+
+
+/* ==========================================
+   TEAM HEADER
+========================================== */
+
+#p60Teams {
+
+  position: absolute;
+
+  top: var(--p60-team-y);
+
+  left: var(--p60-content-x);
+
+  width: var(--p60-content-width);
+
+  height: var(--p60-team-height);
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+}
+
+.p60-team {
+
+  width: var(--p60-team-width);
+
+  height: 100%;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  font-size: var(--p60-team-name-size);
+
+  font-weight: 900;
+
+  overflow: hidden;
+
+  background: color-mix(
+
+    in srgb,
+
+    var(--p60-accent) 13%,
+
+    var(--p60-panel)
+
+  );
+
+  border-bottom: 4px solid var(--p60-accent);
+
+}
+
+.p60-team > div {
+
+  max-width: 90%;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+.p60-team-a {
+
+  --p60-accent: var(--team-a);
+
+  clip-path: polygon(
+
+    0 0,
+
+    95% 0,
+
+    100% 50%,
+
+    95% 100%,
+
+    0 100%
+
+  );
+
+}
+
+.p60-team-b {
+
+  --p60-accent: var(--team-b);
+
+  clip-path: polygon(
+
+    5% 0,
+
+    100% 0,
+
+    100% 100%,
+
+    5% 100%,
+
+    0 50%
+
+  );
+
+}
+
+.p60-vs {
+
+  font-size: 34px;
+
+  font-weight: 900;
+
+  color: #fff;
+
+}
+
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+#p60Content {
+
+  position: absolute;
+
+  top: var(--p60-content-y);
+
+  left: var(--p60-content-x);
+
+  width: var(--p60-content-width);
+
+  display: grid;
+
+  grid-template-columns:
+
+    var(--p60-veto-width)
+
+    minmax(0, 1fr);
+
+  gap: var(--p60-column-gap);
+
+}
+
+.p60-section-label {
+
+  height: var(--p60-section-label-height);
+
+  display: flex;
+
+  align-items: center;
+
+  font-size: 20px;
+
+  font-weight: 900;
+
+  letter-spacing: 5px;
+
+  color: #a8bccc;
+
+}
+
+
+/* ==========================================
+   TEAM ACCENTS
+========================================== */
+
+.p60-stage [data-team="A"] {
+
+  --p60-accent: var(--team-a);
+
+}
+
+.p60-stage [data-team="B"] {
+
+  --p60-accent: var(--team-b);
+
+}
+
+.p60-stage [data-team="neutral"] {
+
+  --p60-accent: var(--p60-gold);
+
+}
+
+
+/* ==========================================
+   VETO LIST
+========================================== */
+
+#p60VetoList {
+
+  height: var(--p60-list-height);
+
+  display: grid;
+
+  grid-template-rows: repeat(
+
+    var(--p60-veto-count),
+
+    var(--p60-veto-height)
+
+  );
+
+  gap: var(--p60-veto-gap);
+
+}
+
+.p60-veto-card {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--p60-panel);
+
+  border-left: 6px solid
+    var(--p60-accent, #394956);
+
+}
+
+.p60-veto-visual {
+
+  position: relative;
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+
+    135deg,
+
+    #34454d,
+
+    #17232e
+
+  );
+
+}
+
+.p60-map-image {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+  object-position: center;
+
+}
+
+.p60-veto-shade {
+
+  position: absolute;
+
+  inset: 0;
+
+  background: rgba(
+
+    8,14,24,
+
+    var(--p60-veto-darkness)
+
+  );
+
+}
+
+.p60-veto-label {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  font-size: var(--p60-veto-text-size);
+
+  font-weight: 900;
+
+  letter-spacing: 10px;
+
+  color: var(--p60-veto-color);
+
+  text-shadow: 0 2px 12px #000;
+
+}
+
+.p60-veto-info {
+
+  height: var(--p60-veto-info-height);
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 12px;
+
+  background: var(--p60-panel);
+
+}
+
+.p60-veto-team {
+
+  min-width: 0;
+
+  font-size: var(--p60-veto-team-size);
+
+  font-weight: 900;
+
+  color: var(--p60-accent);
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+.p60-veto-name {
+
+  flex-shrink: 0;
+
+  font-size: var(--p60-veto-map-size);
+
+  font-weight: 900;
+
+  text-align: right;
+
+  color: #fff;
+
+}
+
+
+/* ==========================================
+   PICK LIST
+========================================== */
+
+#p60PickList {
+
+  height: var(--p60-list-height);
+
+  display: grid;
+
+  grid-template-columns: repeat(
+
+    var(--p60-pick-count),
+
+    minmax(0, 1fr)
+
+  );
+
+  gap: var(--p60-pick-gap);
+
+}
+
+.p60-pick-card {
+
+  position: relative;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: var(--p60-pick-border)
+    solid var(--p60-accent, #394956);
+
+  background: var(--p60-panel);
+
+}
+
+.p60-pick-visual {
+
+  position: relative;
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+
+    145deg,
+
+    #52646b,
+
+    #1c2835
+
+  );
+
+}
+
+.p60-pick-visual .p60-map-image {
+
+  object-fit: var(--p60-pick-image-fit);
+
+  object-position:
+    var(--p60-pick-image-position);
+
+}
+
+.p60-pick-shade {
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+
+    to bottom,
+
+    rgba(8,14,24,.15),
+
+    transparent 40%,
+
+    rgba(8,14,24,.92)
+
+  );
+
+}
+
+.p60-map-number {
+
+  position: absolute;
+
+  top: 16px;
+
+  left: 16px;
+
+  z-index: 2;
+
+  padding: 10px 18px;
+
+  background: rgba(8,14,24,.9);
+
+  font-size: 20px;
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+}
+
+.p60-pick-map-name {
+
+  position: absolute;
+
+  left: 0;
+
+  right: 0;
+
+  bottom: 28px;
+
+  text-align: center;
+
+  font-size: var(--p60-pick-name-size);
+
+  font-weight: 900;
+
+  letter-spacing: 4px;
+
+  text-shadow: 0 4px 20px #000;
+
+}
+
+.p60-pick-info {
+
+  height: var(--p60-pick-info-height);
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 10px 16px;
+
+  background: var(--p60-panel);
+
+  font-size: var(--p60-pick-text-size);
+
+  font-weight: 900;
+
+}
+
+.p60-pick-owner {
+
+  min-width: 0;
+
+  color: var(--p60-accent);
+
+  overflow-wrap: anywhere;
+
+}
+
+.p60-pick-attack {
+
+  min-width: 0;
+
+  text-align: right;
+
+  color: var(--p60-accent);
+
+  overflow-wrap: anywhere;
+
+}
+
+.p60-pick-divider {
+
+  flex-shrink: 0;
+
+  color: #526474;
+
+}
+
+
+/* ==========================================
+   EMPTY SLOTS
+========================================== */
+
+.p60-empty {
+
+  position: relative;
+
+  background: rgba(8,14,24,.65);
+
+  border: 1px dashed #344553;
+
+}
+
+.p60-empty-label {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  color: #657687;
+
+  font-size: 18px;
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+}
+
+
+/* ==========================================
+   STATUS
+========================================== */
+
+#p60Status {
+
+  position: absolute;
+
+  top: var(--p60-status-y);
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: var(--p60-status-size);
+
+  font-weight: 900;
+
+  letter-spacing: 3px;
+
+  color: var(--p60-accent, #a8bccc);
+
+  white-space: nowrap;
+
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+#p60Footer {
+
+  position: absolute;
+
+  bottom: 0;
+
+  left: 0;
+
+  width: 100%;
+
+  height: var(--p60-footer-height);
+
+  background: var(--p60-panel);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  font-size: var(--p60-footer-size);
+
+  font-weight: 900;
+
+  letter-spacing: 6px;
+
+  color: #a8bccc;
+
+}
+
+#p60Footer::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+
+  left: 0;
+
+  width: 100%;
+
+  height: 4px;
+
+  background: linear-gradient(
+
+    90deg,
+
+    var(--team-a) 0%,
+
+    var(--team-a) 50%,
+
+    var(--team-b) 50%,
+
+    var(--team-b) 100%
+
+  );
+
+}
+
+
+/* ==========================================
+   SPONSOR - MAP VETO ONLY
+========================================== */
+
+.p60-overlay-page #stage::after {
+
+  display: none !important;
+
+}
+
+.p60-overlay-page #p451SponsorHUD {
+
+  left: auto !important;
+
+  right: 24px !important;
+
+  top: 4px !important;
+
+  width: 350px !important;
+
+  height: 46px !important;
+
+  z-index: 50 !important;
+
+}
+
+
+/* ==========================================
+   ADMIN PANEL
+========================================== */
+
+#p60Panel {
+
+  margin: 20px 0;
+
+  padding: 24px;
+
+  color: #fff;
+
+  background: #101925;
+
+  border: 1px solid #2c3d4c;
+
+  border-radius: 12px;
+
+}
+
+#p60Panel[hidden] {
+
+  display: none !important;
+
+}
+
+#p60Panel * {
+
+  box-sizing: border-box;
+
+}
+
+#p60Panel h2 {
+
+  margin: 0 0 20px;
+
+  font-size: 24px;
+
+  letter-spacing: 2px;
+
+}
+
+#p60Panel h3 {
+
+  margin: 24px 0 12px;
+
+  font-size: 15px;
+
+  color: #a8bccc;
+
+  letter-spacing: 2px;
+
+}
+
+#p60Panel .p60-admin-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(
+
+    auto-fit,
+
+    minmax(180px, 1fr)
+
+  );
+
+  gap: 12px;
+
+}
+
+#p60Panel .p60-admin-field {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+}
+
+#p60Panel label {
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  color: #a8bccc;
+
+}
+
+#p60Panel input,
+
+#p60Panel select,
+
+#p60Panel button {
+
+  width: 100%;
+
+  min-height: 40px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #354859;
+
+  border-radius: 6px;
+
+  background: #172534;
+
+  color: #fff;
+
+  font-size: 14px;
+
+}
+
+#p60Panel button {
+
+  cursor: pointer;
+
+  font-weight: 900;
+
+}
+
+#p60Panel button:hover:not(:disabled) {
+
+  border-color: #35d3e3;
+
+}
+
+#p60Panel button:disabled,
+
+#p60Panel input:disabled,
+
+#p60Panel select:disabled {
+
+  opacity: .45;
+
+  cursor: not-allowed;
+
+}
+
+#p60Panel .p60-admin-actions {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 16px;
+
+}
+
+#p60Panel .p60-admin-actions button {
+
+  flex: 1;
+
+  min-width: 130px;
+
+}
+
+#p60Start,
+
+#p60SaveSettings {
+
+  background: #164c58 !important;
+
+}
+
+#p60Reset {
+
+  background: #632c3c !important;
+
+}
+
+#p60AdminTurn {
+
+  margin: 20px 0 12px;
+
+  padding: 18px;
+
+  text-align: center;
+
+  font-size: 18px;
+
+  font-weight: 900;
+
+  background: #080e18;
+
+  border: 1px solid #354859;
+
+  border-radius: 6px;
+
+}
+
+#p60AdminMaps {
+
+  display: grid;
+
+  grid-template-columns: repeat(
+
+    auto-fit,
+
+    minmax(150px, 1fr)
+
+  );
+
+  gap: 10px;
+
+}
+
+#p60AdminMaps button {
+
+  min-height: 85px;
+
+  background-position: center;
+
+  background-size: cover;
+
+  white-space: pre-line;
+
+}
+
+#p60AdminMaps .is-ban {
+
+  border-color: #ff5369;
+
+  color: #ffb6bf;
+
+}
+
+#p60AdminMaps .is-pick {
+
+  border-color: #35d3e3;
+
+  color: #35d3e3;
+
+}
+
+#p60AdminMaps .is-final {
+
+  border-color: #e6c36b;
+
+  color: #e6c36b;
+
+}
+
+#p60PoolSettings {
+
+  display: grid;
+
+  gap: 8px;
+
+}
+
+#p60Panel .p60-pool-row {
+
+  display: grid;
+
+  grid-template-columns:
+
+    minmax(100px, 1fr)
+
+    minmax(180px, 3fr);
+
+  gap: 10px;
+
+}
+
+#p60Panel .p60-side-row {
+
+  padding: 16px;
+
+  margin-bottom: 10px;
+
+  background: #172534;
+
+  border-radius: 6px;
+
+}
+
+#p60Panel .p60-side-row strong {
+
+  display: block;
+
+  margin-bottom: 12px;
+
+}
+
+#p60Panel .p60-admin-history {
+
+  padding: 8px 0;
+
+  border-bottom: 1px solid #293a48;
+
+  font-size: 13px;
+
+}
+
+#p60AdminStatus {
+
+  min-height: 22px;
+
+  margin-top: 16px;
+
+  color: #a8bccc;
+
+  font-size: 13px;
+
+}
+
+#p60Panel a {
+
+  color: #35d3e3;
+
+}
+
+@media (max-width: 700px) {
+
+  #p60Panel .p60-pool-row {
+
+    grid-template-columns: 1fr;
+
+  }
+
+}
