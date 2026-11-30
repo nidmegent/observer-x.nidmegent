@@ -672,3 +672,132 @@ body.p44-admin #controlPanel[hidden] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ==========================================
+   PHASE 6.0.1
+   MAP VETO CONTROL CENTER
+========================================== */
+
+/* ===== MAP VETO PAGE ===== */
+
+#p44Page-veto {
+
+  grid-template-columns: minmax(0, 1fr);
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+}
+
+/* ===== MAP VETO PANEL ===== */
+
+#p44Pages #p60Panel {
+
+  position: relative !important;
+
+  inset: auto !important;
+
+  width: 100% !important;
+
+  max-width: none !important;
+
+  min-width: 0 !important;
+
+  margin: 0 !important;
+
+  padding: 22px;
+
+  box-sizing: border-box;
+
+  background: var(--p44-panel);
+
+  border: 1px solid var(--p44-line);
+
+  border-top: 3px solid var(--p44-cyan);
+
+  border-radius: 6px;
+
+}
+
+/* ===== PANEL CONTENT ===== */
+
+#p44Page-veto #p60Panel input,
+#p44Page-veto #p60Panel select,
+#p44Page-veto #p60Panel textarea {
+
+  max-width: 100%;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+}
+
+#p44Page-veto .p60-admin-grid,
+#p44Page-veto .p60-pool-row,
+#p44Page-veto .p60-admin-field {
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+}
+
+/* ===== BACKGROUND SETTINGS ===== */
+
+#p44Page-veto #p601BackgroundSettings {
+
+  width: 100%;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+}
+
+#p44Page-veto #p601BackgroundPreview {
+
+  max-width: 100%;
+
+  box-sizing: border-box;
+
+}
+
+/* ===== PAGE VISIBILITY ===== */
+
+#p44Page-veto[hidden],
+#p44Page-veto [hidden] {
+
+  display: none !important;
+
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 1150px) {
+
+  #p44Page-veto .p60-admin-grid {
+
+    grid-template-columns: minmax(0, 1fr);
+
+  }
+
+}
+
+@media (max-width: 760px) {
+
+  #p44Pages #p60Panel {
+
+    padding: 12px;
+
+  }
+
+  #p44Page-veto .p60-pool-row {
+
+    flex-wrap: wrap;
+
+  }
+
+}
