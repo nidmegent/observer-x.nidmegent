@@ -1,0 +1,898 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 5.0 - AGENT PICK DESIGN
+========================================== */
+
+:root {
+
+  /* TEAM COLORS */
+
+  --team-a: #35d3e3;
+  --team-b: #ff5369;
+
+  --p50-panel-color: #080e18;
+
+  --p50-panel-opacity: 0.96;
+
+
+  /* TOP BAR */
+
+  --p50-top-height: 24px;
+
+  --p50-top-background: rgba(5, 10, 18, .68);
+
+  --p50-tournament-size: 14px;
+
+  --p50-title-size: 15px;
+
+
+  /* TEAM HEADER */
+
+  --p50-team-y: 24px;
+
+  --p50-team-width: 800px;
+
+  --p50-team-height: 130px;
+
+  --p50-team-cut: 65px;
+
+  --p50-team-name-size: 36px;
+
+  --p50-team-label-size: 14px;
+
+  --p50-team-padding: 70px;
+
+
+  /* TIMER FRAME */
+
+  --p50-timer-y: 0px;
+
+  --p50-timer-width: 340px;
+
+  --p50-timer-height: 195px;
+
+
+  /* PLAYER ROSTER */
+
+  --p50-roster-a-x: 50px;
+
+  --p50-roster-b-x: 50px;
+
+  --p50-roster-y: 204px;
+
+  --p50-roster-width: 350px;
+
+  --p50-player-height: 150px;
+
+  --p50-player-gap: 10px;
+
+
+  /* PLAYER NAME BAR */
+
+  --p50-namebar-height: 30px;
+
+  --p50-namebar-background: rgba(8, 14, 24, .96);
+
+  --p50-name-size: 18px;
+
+  --p50-name-padding: 10px;
+
+  --p50-player-icon-size: 24px;
+
+  --p50-player-icon-radius: 3px;
+
+  --p50-player-border: 4px;
+
+
+  /* MAP FRAME */
+
+  --p50-map-x: 470px;
+
+  --p50-map-y: 204px;
+
+  --p50-map-width: 980px;
+
+  --p50-map-height: 760px;
+
+  --p50-map-border: rgba(255, 255, 255, .3);
+
+  --p50-corner-size: 22px;
+
+  --p50-corner-color: #ffffff;
+
+
+  /* FOOTER */
+
+  --p50-footer-height: 35px;
+
+  --p50-footer-background: rgba(8, 14, 24, .96);
+
+  --p50-footer-size: 13px;
+
+}
+
+/* ==========================================
+   BASE
+========================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  font-family:
+    "Arial",
+    "Noto Sans JP",
+    sans-serif;
+
+  color: #fff;
+
+}
+
+#stage {
+
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  width: 1920px;
+  height: 1080px;
+
+  transform-origin: center;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  pointer-events: none;
+
+}
+
+/* ==========================================
+   TOP BAR
+========================================== */
+
+#p50TopBar {
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: var(--p50-top-height);
+
+  background: var(--p50-top-background);
+
+  z-index: 10;
+
+}
+
+#p50Tournament {
+
+  position: absolute;
+
+  left: 20px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  font-size: var(--p50-tournament-size);
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+}
+
+#p50Title {
+
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  transform: translate(-50%, -50%);
+
+  font-size: var(--p50-title-size);
+  font-weight: 900;
+
+  letter-spacing: 4px;
+
+  white-space: nowrap;
+
+}
+
+/* ==========================================
+   TEAM HEADER
+========================================== */
+
+.p50-team {
+
+  position: absolute;
+
+  top: var(--p50-team-y);
+
+  width: var(--p50-team-width);
+  height: var(--p50-team-height);
+
+  background: color-mix(
+    in srgb,
+    var(--p50-panel-color)
+      calc(var(--p50-panel-opacity) * 100%),
+    transparent
+  );
+
+  z-index: 12;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+.p50-team-a {
+
+  --p50-accent: var(--team-a);
+
+  left: 0;
+
+  padding-right: var(--p50-team-padding);
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--p50-team-cut)) 50%,
+    100% 100%,
+    0 100%
+  );
+
+  border-bottom: 4px solid var(--team-a);
+
+}
+
+.p50-team-b {
+
+  --p50-accent: var(--team-b);
+
+  right: 0;
+
+  padding-left: var(--p50-team-padding);
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    var(--p50-team-cut) 50%
+  );
+
+  border-bottom: 4px solid var(--team-b);
+
+}
+
+.p50-team-content {
+
+  min-width: 0;
+
+  max-width: 100%;
+
+  text-align: center;
+
+}
+
+.p50-team-label {
+
+  margin-bottom: 8px;
+
+  color: var(--p50-accent);
+
+  font-size: var(--p50-team-label-size);
+
+  font-weight: 900;
+
+  letter-spacing: 4px;
+
+}
+
+.p50-team-name {
+
+  font-size: var(--p50-team-name-size);
+
+  font-weight: 900;
+
+  letter-spacing: 1px;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+}
+
+/* ==========================================
+   TIMER FRAME
+========================================== */
+
+#p50TimerFrame {
+
+  position: absolute;
+
+  left: 50%;
+  top: var(--p50-timer-y);
+
+  width: var(--p50-timer-width);
+  height: var(--p50-timer-height);
+
+  transform: translateX(-50%);
+
+  z-index: 15;
+
+  background: transparent;
+
+}
+
+#p50TimerFrame svg {
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+}
+
+.p50-timer-a,
+.p50-timer-b {
+
+  fill: none;
+
+  stroke-width: 3;
+
+  stroke-linejoin: bevel;
+
+}
+
+.p50-timer-a {
+
+  stroke: var(--team-a);
+
+  filter: drop-shadow(
+    0 0 4px var(--team-a)
+  );
+
+}
+
+.p50-timer-b {
+
+  stroke: var(--team-b);
+
+  filter: drop-shadow(
+    0 0 4px var(--team-b)
+  );
+
+}
+
+.p50-timer-detail {
+
+  fill: none;
+
+  stroke: rgba(255, 255, 255, .6);
+
+  stroke-width: 2;
+
+}
+
+/* ==========================================
+   PLAYER ROSTER
+========================================== */
+
+.p50-roster {
+
+  position: absolute;
+
+  top: var(--p50-roster-y);
+
+  width: var(--p50-roster-width);
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: var(--p50-player-gap);
+
+  z-index: 20;
+
+}
+
+.p50-roster-a {
+
+  left: var(--p50-roster-a-x);
+
+  --p50-accent: var(--team-a);
+
+}
+
+.p50-roster-b {
+
+  right: var(--p50-roster-b-x);
+
+  --p50-accent: var(--team-b);
+
+}
+
+.p50-player {
+
+  position: relative;
+
+  width: 100%;
+
+  height: var(--p50-player-height);
+
+  flex-shrink: 0;
+
+  background: transparent;
+
+}
+
+/* エージェント画像部分は透明 */
+
+.p50-player::before {
+
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: var(--p50-namebar-height);
+
+  background: var(--p50-namebar-background);
+
+}
+
+.p50-player-name {
+
+  position: absolute;
+
+  bottom: 0;
+
+  height: var(--p50-namebar-height);
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 var(--p50-name-padding);
+
+  font-size: var(--p50-name-size);
+
+  font-weight: 900;
+
+  letter-spacing: .4px;
+
+  overflow: hidden;
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+
+}
+
+.p50-roster-a .p50-player {
+
+  border-left:
+    var(--p50-player-border)
+    solid var(--p50-accent);
+
+}
+
+.p50-roster-b .p50-player {
+
+  border-right:
+    var(--p50-player-border)
+    solid var(--p50-accent);
+
+}
+
+.p50-roster-a .p50-player-name {
+
+  left: 0;
+  right: 0;
+
+  justify-content: flex-start;
+
+}
+
+.p50-roster-b .p50-player-name {
+
+  left: 0;
+  right: 0;
+
+  justify-content: flex-end;
+
+}
+
+/* ==========================================
+   PLAYER ICON
+========================================== */
+
+.p50-player-icon {
+
+  position: absolute;
+
+  bottom: calc(
+    (var(--p50-namebar-height) -
+    var(--p50-player-icon-size)) / 2
+  );
+
+  width: var(--p50-player-icon-size);
+
+  height: var(--p50-player-icon-size);
+
+  border-radius:
+    var(--p50-player-icon-radius);
+
+  object-fit: cover;
+
+  z-index: 2;
+
+}
+
+.p50-player-icon[hidden] {
+
+  display: none !important;
+
+}
+
+.p50-roster-a .p50-player-icon {
+
+  left: 6px;
+
+}
+
+.p50-roster-b .p50-player-icon {
+
+  right: 6px;
+
+}
+
+.p50-roster-a
+.p50-player-icon:not([hidden])
++ .p50-player-name {
+
+  padding-left: calc(
+    var(--p50-player-icon-size) + 14px
+  );
+
+}
+
+.p50-roster-b
+.p50-player-icon:not([hidden])
++ .p50-player-name {
+
+  padding-right: calc(
+    var(--p50-player-icon-size) + 14px
+  );
+
+}
+
+/* ==========================================
+   MAP FRAME
+========================================== */
+
+#p50MapFrame {
+
+  position: absolute;
+
+  left: var(--p50-map-x);
+
+  top: var(--p50-map-y);
+
+  width: var(--p50-map-width);
+
+  height: var(--p50-map-height);
+
+  border: 1px solid var(--p50-map-border);
+
+  background: transparent;
+
+  z-index: 10;
+
+}
+
+.p50-corner {
+
+  position: absolute;
+
+  width: var(--p50-corner-size);
+
+  height: var(--p50-corner-size);
+
+  border-color: var(--p50-corner-color);
+
+  border-style: solid;
+
+  border-width: 0;
+
+}
+
+.p50-corner.top-left {
+
+  left: -1px;
+  top: -1px;
+
+  border-left-width: 3px;
+  border-top-width: 3px;
+
+}
+
+.p50-corner.top-right {
+
+  right: -1px;
+  top: -1px;
+
+  border-right-width: 3px;
+  border-top-width: 3px;
+
+}
+
+.p50-corner.bottom-left {
+
+  left: -1px;
+  bottom: -1px;
+
+  border-left-width: 3px;
+  border-bottom-width: 3px;
+
+}
+
+.p50-corner.bottom-right {
+
+  right: -1px;
+  bottom: -1px;
+
+  border-right-width: 3px;
+  border-bottom-width: 3px;
+
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+#p50Footer {
+
+  position: absolute;
+
+  left: 0;
+  bottom: 0;
+
+  width: 100%;
+
+  height: var(--p50-footer-height);
+
+  background: var(--p50-footer-background);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 0 20px;
+
+  font-size: var(--p50-footer-size);
+
+  font-weight: 900;
+
+  letter-spacing: 2px;
+
+  z-index: 30;
+
+}
+
+#p50Footer::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    var(--team-a),
+    var(--team-b)
+  );
+
+}
+
+#p50MapInfo {
+
+  position: absolute;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+}
+
+#p50FooterLeft,
+#p50FooterRight {
+
+  color: #a8bccc;
+
+}
+
+/* ==========================================
+   SWAP TEAM POSITIONS
+========================================== */
+
+#stage.p50-swapped .p50-team-a {
+
+  left: auto;
+  right: 0;
+
+  padding-right: 0;
+  padding-left: var(--p50-team-padding);
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    var(--p50-team-cut) 50%
+  );
+
+}
+
+#stage.p50-swapped .p50-team-b {
+
+  right: auto;
+  left: 0;
+
+  padding-left: 0;
+  padding-right: var(--p50-team-padding);
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--p50-team-cut)) 50%,
+    100% 100%,
+    0 100%
+  );
+
+}
+
+#stage.p50-swapped .p50-roster-a {
+
+  left: auto;
+
+  right: var(--p50-roster-b-x);
+
+}
+
+#stage.p50-swapped .p50-roster-b {
+
+  right: auto;
+
+  left: var(--p50-roster-a-x);
+
+}
+
+#stage.p50-swapped .p50-roster-a .p50-player {
+
+  border-left: 0;
+
+  border-right:
+    var(--p50-player-border)
+    solid var(--team-a);
+
+}
+
+#stage.p50-swapped .p50-roster-b .p50-player {
+
+  border-right: 0;
+
+  border-left:
+    var(--p50-player-border)
+    solid var(--team-b);
+
+}
+
+#stage.p50-swapped
+.p50-roster-a .p50-player-name {
+
+  justify-content: flex-end;
+
+  padding: 0 var(--p50-name-padding);
+
+}
+
+#stage.p50-swapped
+.p50-roster-b .p50-player-name {
+
+  justify-content: flex-start;
+
+  padding: 0 var(--p50-name-padding);
+
+}
+
+#stage.p50-swapped
+.p50-roster-a .p50-player-icon {
+
+  left: auto;
+  right: 6px;
+
+}
+
+#stage.p50-swapped
+.p50-roster-b .p50-player-icon {
+
+  right: auto;
+  left: 6px;
+
+}
+
+#stage.p50-swapped
+.p50-roster-a
+.p50-player-icon:not([hidden])
++ .p50-player-name {
+
+  padding-left: var(--p50-name-padding);
+
+  padding-right: calc(
+    var(--p50-player-icon-size) + 14px
+  );
+
+}
+
+#stage.p50-swapped
+.p50-roster-b
+.p50-player-icon:not([hidden])
++ .p50-player-name {
+
+  padding-right: var(--p50-name-padding);
+
+  padding-left: calc(
+    var(--p50-player-icon-size) + 14px
+  );
+
+}
+
+#stage.p50-swapped #p50TimerFrame {
+
+  --team-a: var(--p50-swapped-left, #ff5369);
+  --team-b: var(--p50-swapped-right, #35d3e3);
+
+}
+
+/* 左右入れ替え時のタイマー装飾 */
+
+#stage.p50-swapped #p50TimerFrame svg {
+
+  transform: scaleX(-1);
+
+}
