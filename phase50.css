@@ -896,3 +896,48 @@ body {
   transform: scaleX(-1);
 
 }
+
+/* ==========================================
+   PHASE 5.0.1
+   REMOVE BRANDING
+========================================== */
+
+/* 左下のOBSERVER Xを削除 */
+
+#stage #p50FooterLeft {
+  display: none !important;
+}
+
+/* スポンサーロゴを削除 */
+
+#stage #p451SponsorHUD {
+  display: none !important;
+}
+
+/* スポンサー背景装飾を削除 */
+
+#stage::after {
+  display: none !important;
+}
+
+/* 右下の文字位置を維持 */
+
+#stage #p50FooterRight {
+  margin-left: auto;
+}
+
+/* ==========================================
+   PHASE 5.0.1 - BRANDING REMOVE
+========================================== */
+
+#stage #p50FooterLeft {
+  visibility: hidden !important;
+}
+
+#stage #p451SponsorHUD {
+  display: none !important;
+}
+
+#stage::after {
+  display: none !important;
+}
