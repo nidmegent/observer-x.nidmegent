@@ -1,0 +1,408 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 6.1 - TACTICAL MAP TRANSFER
+========================================== */
+
+:root {
+
+  /* ANIMATION SETTINGS */
+
+  --p61-duration: 2500ms;
+
+  --p61-backdrop-opacity: .82;
+
+  --p61-card-width: 1080px;
+  --p61-card-height: 608px;
+
+  --p61-card-border: 4px;
+
+  --p61-map-name-size: 100px;
+  --p61-action-size: 42px;
+  --p61-team-name-size: 32px;
+
+  --p61-slash-width: 110px;
+  --p61-slash-opacity: .85;
+
+  --p61-glow: 35px;
+
+  --p61-neutral-color: #e6c36b;
+
+}
+
+
+/* ==========================================
+   ANIMATION LAYER
+========================================== */
+
+#p61Layer {
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 200;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  isolation: isolate;
+
+  --p61-accent: #35d3e3;
+
+}
+
+#p61Layer[hidden] {
+
+  display: none !important;
+
+}
+
+
+/* ==========================================
+   BACKDROP
+========================================== */
+
+.p61-backdrop {
+
+  position: absolute;
+
+  inset: 0;
+
+  background: rgba(
+    3, 7, 13,
+    var(--p61-backdrop-opacity)
+  );
+
+  opacity: 0;
+
+}
+
+
+/* ==========================================
+   TACTICAL SLASH
+========================================== */
+
+.p61-slash {
+
+  position: absolute;
+
+  top: -65%;
+
+  left: 0;
+
+  width: var(--p61-slash-width);
+
+  height: 230%;
+
+  background: var(--p61-accent);
+
+  box-shadow:
+
+    0 0 30px var(--p61-accent),
+
+    0 0 80px var(--p61-accent);
+
+  opacity: 0;
+
+  transform:
+
+    translateX(-600px)
+
+    skewX(-32deg);
+
+}
+
+.p61-slash-secondary {
+
+  width: 24px;
+
+  margin-left: 180px;
+
+}
+
+
+/* ==========================================
+   CENTRAL MAP CARD
+========================================== */
+
+.p61-card {
+
+  position: absolute;
+
+  overflow: hidden;
+
+  background: #101925;
+
+  border:
+
+    var(--p61-card-border)
+
+    solid var(--p61-accent);
+
+  box-shadow:
+
+    0 0 var(--p61-glow)
+
+    color-mix(
+      in srgb,
+      var(--p61-accent) 55%,
+      transparent
+    );
+
+  opacity: 0;
+
+  transform-origin: center;
+
+}
+
+.p61-image {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+  object-position: center;
+
+}
+
+.p61-shade {
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+
+    to bottom,
+
+    rgba(5,10,18,.65),
+
+    rgba(5,10,18,.12) 35%,
+
+    rgba(5,10,18,.30) 55%,
+
+    rgba(5,10,18,.92)
+
+  );
+
+}
+
+
+/* ==========================================
+   MAP INFORMATION
+========================================== */
+
+.p61-content {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  padding: 30px;
+
+}
+
+.p61-action {
+
+  font-size: var(--p61-action-size);
+
+  font-weight: 900;
+
+  letter-spacing: 16px;
+
+  color: var(--p61-accent);
+
+  text-shadow:
+
+    0 0 20px var(--p61-accent),
+
+    0 4px 12px #000;
+
+}
+
+.p61-map-name {
+
+  margin: 22px 0;
+
+  font-size: var(--p61-map-name-size);
+
+  font-weight: 900;
+
+  letter-spacing: 8px;
+
+  line-height: 1.1;
+
+  color: #fff;
+
+  text-shadow: 0 5px 25px #000;
+
+}
+
+.p61-divider {
+
+  width: 180px;
+
+  height: 4px;
+
+  margin: 10px 0 24px;
+
+  background: var(--p61-accent);
+
+  box-shadow: 0 0 20px var(--p61-accent);
+
+}
+
+.p61-team-name {
+
+  font-size: var(--p61-team-name-size);
+
+  font-weight: 900;
+
+  color: #fff;
+
+  text-shadow: 0 4px 16px #000;
+
+}
+
+.p61-map-number {
+
+  position: absolute;
+
+  left: 24px;
+
+  top: 24px;
+
+  padding: 12px 22px;
+
+  background: rgba(5,10,18,.85);
+
+  border-left: 5px solid var(--p61-accent);
+
+  font-size: 24px;
+
+  font-weight: 900;
+
+  letter-spacing: 4px;
+
+}
+
+.p61-map-number:empty {
+
+  display: none;
+
+}
+
+
+/* ==========================================
+   SCAN LINE
+========================================== */
+
+.p61-scan {
+
+  position: absolute;
+
+  top: 0;
+
+  left: 0;
+
+  width: 100%;
+
+  height: 3px;
+
+  background: var(--p61-accent);
+
+  box-shadow:
+
+    0 0 25px var(--p61-accent),
+
+    0 0 60px var(--p61-accent);
+
+  opacity: 0;
+
+}
+
+
+/* ==========================================
+   VETO MODE
+========================================== */
+
+#p61Layer[data-action="BAN"] .p61-image {
+
+  filter: saturate(.45) brightness(.75);
+
+}
+
+#p61Layer[data-action="BAN"] .p61-shade {
+
+  background: linear-gradient(
+
+    to bottom,
+
+    rgba(8,14,24,.55),
+
+    rgba(8,14,24,.35),
+
+    rgba(8,14,24,.90)
+
+  );
+
+}
+
+
+/* ==========================================
+   TARGET CARD CONTROL
+========================================== */
+
+#stage .p61-target-hidden {
+
+  visibility: hidden !important;
+
+}
+
+#stage .p61-confirmed {
+
+  animation: p61Confirmed .2s ease-out;
+
+}
+
+@keyframes p61Confirmed {
+
+  0% {
+
+    filter: brightness(1.8);
+
+    box-shadow:
+
+      0 0 40px
+
+      var(--p60-accent, #e6c36b);
+
+  }
+
+  100% {
+
+    filter: brightness(1);
+
+    box-shadow: none;
+
+  }
+
+}
