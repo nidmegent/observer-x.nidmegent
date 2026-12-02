@@ -1,0 +1,428 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 7.0 - STANDARD OBSERVER HUD
+========================================== */
+
+:root {
+
+  /* ===== TEAM COLORS ===== */
+
+  --team-a: #35d3e3;
+  --team-b: #ff5369;
+
+
+  /* ===== TEAM NAME SETTINGS ===== */
+
+  --p70-team-left-x: 394px;
+  --p70-team-right-x: 394px;
+
+  --p70-team-y: 0px;
+
+  --p70-team-width: 450px;
+  --p70-team-height: 25px;
+
+  --p70-team-name-size: 18px;
+  --p70-team-padding: 12px;
+
+  --p70-team-background: rgba(8,14,24,.96);
+
+  --p70-team-border: 4px;
+
+
+  /* ===== PLAYER CARD POSITION ===== */
+
+  --p70-roster-left-x: 435px;
+  --p70-roster-right-x: 435px;
+
+  --p70-roster-left-y: 88px;
+  --p70-roster-right-y: 88px;
+
+
+  /* ===== PLAYER CARD SIZE ===== */
+
+  --p70-player-width: 62px;
+  --p70-player-height: 43px;
+
+  --p70-player-gap: 5px;
+
+  --p70-player-name-size: 12px;
+  --p70-kda-size: 14px;
+
+  --p70-player-background: rgba(8,14,24,.90);
+
+  --p70-player-border: 2px;
+
+  --p70-player-name-color: #ffffff;
+  --p70-kda-color: #d6e0e8;
+
+
+  /* ===== SPONSOR SETTINGS ===== */
+
+  --p70-sponsor-x: 30px;
+  --p70-sponsor-y: 890px;
+
+  --p70-sponsor-width: 410px;
+  --p70-sponsor-height: 94px;
+
+  --p70-sponsor-background: transparent;
+
+  --p70-sponsor-opacity: 1;
+
+  --p70-sponsor-align-x: left;
+  --p70-sponsor-align-y: center;
+
+}
+
+
+/* ==========================================
+   OVERLAY BASE
+========================================== */
+
+html,
+body.p70-overlay-page {
+
+  margin: 0;
+  padding: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background: transparent;
+
+}
+
+body.p70-overlay-page {
+
+  font-family:
+
+    Arial,
+
+    "Noto Sans JP",
+
+    sans-serif;
+
+  color: #fff;
+
+}
+
+.p70-overlay-page * {
+
+  box-sizing: border-box;
+
+}
+
+.p70-overlay-page #stage {
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 1920px;
+  height: 1080px;
+
+  transform-origin: top left;
+
+  overflow: hidden;
+
+  background: transparent;
+
+  pointer-events: none;
+
+}
+
+.p70-overlay-page #stage::before,
+.p70-overlay-page #stage::after {
+
+  display: none !important;
+
+}
+
+
+/* ==========================================
+   TEAM COLOR SYSTEM
+========================================== */
+
+#stage [data-team="teamA"] {
+
+  --p70-accent: var(--team-a);
+
+}
+
+#stage [data-team="teamB"] {
+
+  --p70-accent: var(--team-b);
+
+}
+
+
+/* ==========================================
+   TEAM NAME
+========================================== */
+
+.p70-team {
+
+  position: absolute;
+
+  top: var(--p70-team-y);
+
+  width: var(--p70-team-width);
+  height: var(--p70-team-height);
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 var(--p70-team-padding);
+
+  background: var(--p70-team-background);
+
+  font-size: var(--p70-team-name-size);
+
+  font-weight: 900;
+
+  color: #fff;
+
+  overflow: hidden;
+
+  z-index: 10;
+
+}
+
+.p70-team span {
+
+  display: block;
+
+  min-width: 0;
+
+  max-width: 100%;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+
+/* ===== LEFT TEAM ===== */
+
+.p70-team-left {
+
+  left: var(--p70-team-left-x);
+
+  justify-content: flex-start;
+
+  text-align: left;
+
+  border-left:
+
+    var(--p70-team-border)
+
+    solid var(--p70-accent, var(--team-a));
+
+}
+
+
+/* ===== RIGHT TEAM ===== */
+
+.p70-team-right {
+
+  right: var(--p70-team-right-x);
+
+  justify-content: flex-end;
+
+  text-align: right;
+
+  border-right:
+
+    var(--p70-team-border)
+
+    solid var(--p70-accent, var(--team-b));
+
+}
+
+
+/* ==========================================
+   PLAYER ROSTER
+========================================== */
+
+.p70-roster {
+
+  position: absolute;
+
+  display: grid;
+
+  grid-template-columns:
+
+    repeat(5, var(--p70-player-width));
+
+  gap: var(--p70-player-gap);
+
+  z-index: 10;
+
+}
+
+.p70-roster-left {
+
+  top: var(--p70-roster-left-y);
+
+  left: var(--p70-roster-left-x);
+
+}
+
+.p70-roster-right {
+
+  top: var(--p70-roster-right-y);
+
+  right: var(--p70-roster-right-x);
+
+}
+
+
+/* ==========================================
+   PLAYER CARD
+
+   NAME / KDA ONLY
+========================================== */
+
+.p70-player {
+
+  position: relative;
+
+  width: var(--p70-player-width);
+
+  height: var(--p70-player-height);
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 3px;
+
+  padding: 3px 2px;
+
+  overflow: hidden;
+
+  background: var(--p70-player-background);
+
+  border-bottom:
+
+    var(--p70-player-border)
+
+    solid var(--p70-accent);
+
+}
+
+
+/* ===== PLAYER NAME ===== */
+
+.p70-player-name {
+
+  width: 100%;
+
+  font-size: var(--p70-player-name-size);
+
+  font-weight: 900;
+
+  color: var(--p70-player-name-color);
+
+  text-align: center;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+
+/* ===== KDA ===== */
+
+.p70-player-kda {
+
+  width: 100%;
+
+  font-size: var(--p70-kda-size);
+
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+
+  color: var(--p70-kda-color);
+
+  text-align: center;
+
+  white-space: nowrap;
+
+}
+
+
+/* ==========================================
+   SPONSOR ROTATION
+
+   STANDARD HUD ONLY
+========================================== */
+
+.p70-overlay-page #stage #p451SponsorHUD {
+
+  position: absolute !important;
+
+  left: var(--p70-sponsor-x) !important;
+  top: var(--p70-sponsor-y) !important;
+
+  right: auto !important;
+  bottom: auto !important;
+
+  width: var(--p70-sponsor-width) !important;
+
+  height: var(--p70-sponsor-height) !important;
+
+  background: var(--p70-sponsor-background);
+
+  opacity: var(--p70-sponsor-opacity);
+
+  border: none;
+
+  z-index: 50 !important;
+
+  pointer-events: none;
+
+}
+
+.p70-overlay-page #p451SponsorHUD .p451-logo-layer {
+
+  width: 100% !important;
+  height: 100% !important;
+
+  object-fit: contain !important;
+
+  object-position:
+
+    var(--p70-sponsor-align-x)
+
+    var(--p70-sponsor-align-y) !important;
+
+  transform: none !important;
+
+}
+
+
+/* ==========================================
+   VISIBILITY
+========================================== */
+
+.p70-overlay-page [hidden] {
+
+  display: none !important;
+
+}
