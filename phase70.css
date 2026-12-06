@@ -426,3 +426,62 @@ body.p70-overlay-page {
   display: none !important;
 
 }
+
+/* ==========================================
+   PHASE 7.0.1
+   STANDARD HUD DESIGN FIX
+========================================== */
+
+:root {
+
+  /* チーム名背景 */
+  --p70-team-background: #080e18;
+
+  /* チーム名 */
+  --p70-team-name-size: 18px;
+
+  /* プレイヤーカード */
+  --p70-player-name-size: 11px;
+  --p70-kda-size: 14px;
+
+  --p70-player-background: rgba(8,14,24,.96);
+
+}
+
+/* ゲーム内のチーム名を完全に隠す */
+
+#stage .p70-team {
+
+  background: var(--p70-team-background);
+
+  opacity: 1;
+
+}
+
+/* プレイヤー名の表示領域を拡張 */
+
+#stage .p70-player {
+
+  padding: 2px 0;
+
+  gap: 2px;
+
+}
+
+#stage .p70-player-name {
+
+  font-size: var(--p70-player-name-size);
+
+  letter-spacing: -0.4px;
+
+  font-weight: 800;
+
+}
+
+#stage .p70-player-kda {
+
+  font-size: var(--p70-kda-size);
+
+  font-weight: 900;
+
+}
