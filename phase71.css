@@ -1,0 +1,120 @@
+/* ==========================================
+   OBSERVER X
+   PHASE 7.1 - PLAYER HUD OPTIMIZATION
+========================================== */
+
+:root {
+
+  /* ===== PLAYER NAME ===== */
+
+  --p71-name-max-size: 14px;
+  --p71-name-min-size: 8px;
+
+  --p71-name-weight: 800;
+  --p71-name-spacing: -0.3px;
+
+  /* ===== KDA ===== */
+
+  --p71-kda-max-size: 15px;
+  --p71-kda-min-size: 10px;
+
+  --p71-kda-weight: 900;
+  --p71-kda-spacing: 0px;
+
+  --p71-kda-color: #ffffff;
+
+  /* ===== CARD SETTINGS ===== */
+
+  --p71-card-padding: 2px;
+  --p71-card-gap: 2px;
+
+  --p71-card-background: rgba(8,14,24,.96);
+
+  --p71-text-shadow: 0 1px 3px #000;
+
+}
+
+
+/* ==========================================
+   PLAYER CARD
+========================================== */
+
+.p70-overlay-page #stage .p70-player {
+
+  padding: 2px var(--p71-card-padding);
+
+  gap: var(--p71-card-gap);
+
+  background: var(--p71-card-background);
+
+  min-width: 0;
+
+}
+
+
+/* ==========================================
+   PLAYER NAME
+========================================== */
+
+.p70-overlay-page #stage .p70-player-name {
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  font-size: var(--p71-name-max-size);
+
+  font-weight: var(--p71-name-weight);
+
+  letter-spacing: var(--p71-name-spacing);
+
+  line-height: 1.15;
+
+  text-align: center;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  text-shadow: var(--p71-text-shadow);
+
+}
+
+
+/* ==========================================
+   KDA
+========================================== */
+
+.p70-overlay-page #stage .p70-player-kda {
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  font-size: var(--p71-kda-max-size);
+
+  font-weight: var(--p71-kda-weight);
+
+  letter-spacing: var(--p71-kda-spacing);
+
+  font-variant-numeric: tabular-nums;
+
+  line-height: 1.15;
+
+  color: var(--p71-kda-color);
+
+  text-align: center;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  text-shadow: var(--p71-text-shadow);
+
+}
