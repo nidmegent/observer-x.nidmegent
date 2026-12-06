@@ -485,3 +485,17 @@ body.p70-overlay-page {
   font-weight: 900;
 
 }
+
+/* ==========================================
+   STANDARD HUD - SPONSOR SIZE
+========================================== */
+
+:root {
+
+  --p70-sponsor-x: 30px;
+  --p70-sponsor-y: 885px;
+
+  --p70-sponsor-width: 450px;
+  --p70-sponsor-height: 130px;
+
+}
