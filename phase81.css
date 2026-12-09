@@ -1,0 +1,587 @@
+
+/* ==========================================
+   OBSERVER X - PHASE 8.1
+   AUTO ENGINE CONTROL
+========================================== */
+
+:root {
+
+  --p81-accent: #35d3e3;
+  --p81-green: #58d99c;
+  --p81-red: #ff5369;
+  --p81-yellow: #ffc66d;
+
+  --p81-background: #080e18;
+  --p81-card: #111c29;
+  --p81-border: #344252;
+  --p81-muted: #8999ac;
+
+}
+
+
+#p81Panel {
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  padding: 26px;
+
+  background: var(--p81-background);
+
+  border: 1px solid var(--p81-border);
+
+  border-radius: 10px;
+
+  color: #edf4fc;
+
+}
+
+
+#p81Panel * {
+
+  box-sizing: border-box;
+
+}
+
+
+#p81Panel [hidden] {
+
+  display: none !important;
+
+}
+
+
+/* HEADER */
+
+#p81Panel .p81-heading {
+
+  margin-bottom: 28px;
+
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid var(--p81-border);
+
+}
+
+
+#p81Panel .p81-heading > span {
+
+  color: var(--p81-accent);
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+}
+
+
+#p81Panel .p81-heading h2 {
+
+  margin: 8px 0;
+
+  font-size: 26px;
+
+  font-weight: 900;
+
+  letter-spacing: 1px;
+
+}
+
+
+#p81Panel .p81-heading p {
+
+  margin: 0;
+
+  font-size: 13px;
+
+  color: var(--p81-muted);
+
+}
+
+
+#p81Panel .p81-label {
+
+  margin: 24px 0 12px;
+
+  color: var(--p81-muted);
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+}
+
+
+/* MODE BUTTONS */
+
+#p81Panel .p81-mode-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 14px;
+
+}
+
+
+#p81Panel .p81-mode {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 140px;
+
+  padding: 20px;
+
+  background: var(--p81-card);
+
+  border: 1px solid var(--p81-border);
+
+  border-radius: 8px;
+
+  color: var(--p81-muted);
+
+  cursor: pointer;
+
+  transition: .2s ease;
+
+}
+
+
+#p81Panel .p81-mode.is-active {
+
+  background: rgba(53, 211, 227, .10);
+
+  border-color: var(--p81-accent);
+
+  color: var(--p81-accent);
+
+  box-shadow: inset 0 0 24px
+    rgba(53, 211, 227, .06);
+
+}
+
+
+#p81Panel .p81-mode:not(:disabled):hover {
+
+  border-color: var(--p81-accent);
+
+}
+
+
+#p81Panel .p81-mode:disabled {
+
+  cursor: not-allowed;
+
+  opacity: .55;
+
+}
+
+
+#p81Panel .p81-mode-icon {
+
+  font-size: 32px;
+
+}
+
+
+#p81Panel .p81-mode strong {
+
+  font-size: 18px;
+
+  font-weight: 900;
+
+}
+
+
+#p81Panel .p81-mode small {
+
+  font-size: 12px;
+
+}
+
+
+/* STATUS CARDS */
+
+#p81Panel .p81-status-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin-top: 22px;
+
+}
+
+
+#p81Panel .p81-status-card {
+
+  min-width: 0;
+
+  padding: 18px;
+
+  background: var(--p81-card);
+
+  border: 1px solid var(--p81-border);
+
+  border-radius: 6px;
+
+}
+
+
+#p81Panel .p81-status-card > span,
+
+#p81Panel .p81-source > span {
+
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: var(--p81-muted);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+}
+
+
+#p81Panel .p81-status-card strong {
+
+  font-size: 21px;
+
+  font-weight: 900;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+#p81Panel .p81-online {
+
+  color: var(--p81-green);
+
+}
+
+
+#p81Panel .p81-offline {
+
+  color: var(--p81-red);
+
+}
+
+
+#p81Panel .p81-manual {
+
+  color: var(--p81-yellow);
+
+}
+
+
+#p81FPS {
+
+  color: var(--p81-accent);
+
+}
+
+
+#p81Panel .p81-source {
+
+  margin-top: 12px;
+
+  padding: 18px;
+
+  background: var(--p81-card);
+
+  border: 1px solid var(--p81-border);
+
+  border-radius: 6px;
+
+}
+
+
+#p81Source {
+
+  font-size: 16px;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+/* WARNING */
+
+#p81Panel .p81-warning {
+
+  margin-top: 14px;
+
+  padding: 14px;
+
+  border-left: 3px solid var(--p81-yellow);
+
+  background: rgba(255, 198, 109, .08);
+
+  color: var(--p81-yellow);
+
+  font-size: 12px;
+
+}
+
+
+/* RECOGNITION SETTINGS */
+
+#p81Features {
+
+  border: 1px solid var(--p81-border);
+
+  border-radius: 8px;
+
+  overflow: hidden;
+
+}
+
+
+#p81Panel .p81-feature {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 18px;
+
+  margin: 0;
+
+  background: var(--p81-card);
+
+  border-bottom: 1px solid var(--p81-border);
+
+  cursor: pointer;
+
+}
+
+
+#p81Panel .p81-feature:last-child {
+
+  border-bottom: none;
+
+}
+
+
+#p81Panel .p81-feature > div {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+
+#p81Panel .p81-feature strong {
+
+  display: block;
+
+  font-size: 13px;
+
+  letter-spacing: .5px;
+
+}
+
+
+#p81Panel .p81-feature small {
+
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--p81-muted);
+
+  font-size: 11px;
+
+}
+
+
+#p81Panel .p81-feature-state {
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  color: var(--p81-muted);
+
+}
+
+
+#p81Panel .p81-feature-state.is-auto {
+
+  color: var(--p81-accent);
+
+}
+
+
+#p81Panel .p81-feature input {
+
+  position: absolute;
+
+  width: 1px;
+
+  height: 1px;
+
+  opacity: 0;
+
+}
+
+
+#p81Panel .p81-switch {
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  width: 44px;
+
+  height: 24px;
+
+  background: #344252;
+
+  border-radius: 30px;
+
+  transition: .2s;
+
+}
+
+
+#p81Panel .p81-switch::after {
+
+  content: "";
+
+  position: absolute;
+
+  top: 3px;
+
+  left: 3px;
+
+  width: 18px;
+
+  height: 18px;
+
+  background: #fff;
+
+  border-radius: 50%;
+
+  transition: .2s;
+
+}
+
+
+#p81Panel input:checked + .p81-switch {
+
+  background: var(--p81-accent);
+
+}
+
+
+#p81Panel input:checked + .p81-switch::after {
+
+  transform: translateX(20px);
+
+}
+
+
+#p81Panel input:focus-visible + .p81-switch {
+
+  outline: 2px solid #fff;
+
+  outline-offset: 3px;
+
+}
+
+
+#p81Panel input:disabled + .p81-switch {
+
+  opacity: .45;
+
+}
+
+
+#p81Panel .p81-note {
+
+  margin-top: 20px;
+
+  color: var(--p81-muted);
+
+  font-size: 12px;
+
+  line-height: 1.8;
+
+}
+
+
+#p81Message {
+
+  min-height: 20px;
+
+  margin-top: 14px;
+
+  color: var(--p81-accent);
+
+  font-size: 12px;
+
+}
+
+
+@media (max-width: 1100px) {
+
+  #p81Panel .p81-status-grid {
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  #p81Panel {
+
+    padding: 16px;
+
+  }
+
+  #p81Panel .p81-mode-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+  #p81Panel .p81-feature {
+
+    gap: 8px;
+
+    padding: 12px;
+
+  }
+
+}
