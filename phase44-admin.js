@@ -13,6 +13,7 @@ const P44_MENUS = [
   ["history", "◷", "ROUND HISTORY", "ラウンド履歴"],
   ["hud", "☷", "HUD CUSTOMIZER", "HUD設定"],
   ["theme", "◉", "BROADCAST THEME", "配信テーマ"],
+  ["auto", "▣", "AUTO ENGINE", "自動認識・モード切替"],
   ["system", "⚙", "SYSTEM SETTINGS", "システム設定"]
 ];
 
@@ -241,17 +242,13 @@ const panelRoutes = [
   ["#p39Panel", "match"],
   [".p32-panel", "match"],
   [".p33-panel", "match"],
-
   ["#p35Panel", "icons"],
   ["#p36Panel", "hud"],
   ["#p37Panel", "theme"],
   ["#p38Panel", "stats"],
   ["#p43Panel", "history"],
-
-  /* PHASE 6.0.1 - MAP VETO */
-
-  ["#p60Panel", "veto"]
-
+  ["#p60Panel", "veto"],
+  ["#p81Panel", "auto"]
 ];
 
 function collectPhasePanels() {
