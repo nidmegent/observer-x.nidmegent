@@ -138,24 +138,114 @@ function updateUI() {
   $("p39Plant").disabled = spike.status === "planted";
 }
 
+/* ==========================================
+   MANUAL SPIKE PRIORITY
+   PHASE 8.4.5.3
+========================================== */
+
 async function saveSpike(next, message) {
+
   if (!signedIn || busy) return;
 
   busy = true;
+
   panel.classList.add("p39-busy");
 
   try {
-    await update(matchRef, {
-      spikeStatus: next
-    });
-    setMessage(message);
+
+    const siteOnly = (
+
+      next.status === spike.status
+
+      && next.holder === spike.holder
+
+      && next.site !== spike.site
+
+    );
+
+    if (siteOnly) {
+
+      // サイト選択のみの場合は
+      // AUTO MODEを維持する
+
+      await update(matchRef, {
+
+        "spikeStatus/site": next.site
+
+      });
+
+      setMessage(message);
+
+    } else {
+
+      // 手動SPIKE操作を最優先
+
+      await update(matchRef, {
+
+        spikeStatus: next,
+
+        "autoEngine/mode":
+          "manual",
+
+        "autoEngine/controlRevision":
+          crypto.randomUUID(),
+
+        "autoEngine/status/activeMode":
+          "manual",
+
+        "autoEngine/status/spikeSync":
+          "STANDBY",
+
+        "autoEngine/status/safety":
+          "MANUAL_PRIORITY",
+
+        "autoEngine/recognition/timer":
+          null,
+
+        "autoEngine/recognition/spikeAction":
+          null,
+
+        "autoEngine/recognition/spikeEvent":
+          null
+
+      });
+
+      setMessage(
+
+        message
+
+        + " / MANUAL MODE"
+
+      );
+
+    }
+
   } catch (error) {
-    console.error("Phase 3.9:", error);
-    setMessage("保存エラー: " + error.message);
+
+    console.error(
+
+      "Phase 8.4.5.3:",
+
+      error
+
+    );
+
+    setMessage(
+
+      "保存エラー: "
+
+      + error.message
+
+    );
+
   } finally {
+
     busy = false;
+
     panel.classList.remove("p39-busy");
+
   }
+
 }
 
 panel.querySelectorAll("[data-holder]").forEach(button => {
