@@ -1,0 +1,495 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 8.7.6
+   LIVE SPECTATOR MONITOR
+========================================== */
+
+#p876Panel {
+
+  --p876-bg: #080f19;
+  --p876-card: #101c29;
+  --p876-border: #263b4b;
+  --p876-cyan: #35d3e3;
+  --p876-green: #58d99c;
+  --p876-yellow: #ffc66d;
+  --p876-red: #ff7373;
+  --p876-text: #e9f2fa;
+  --p876-muted: #8496aa;
+
+  margin-top: 24px;
+  padding: 18px;
+
+  background: var(--p876-bg);
+  border: 1px solid var(--p876-border);
+  border-radius: 12px;
+
+  color: var(--p876-text);
+
+  min-width: 0;
+
+}
+
+#p876Panel *,
+#p876Panel *::before,
+#p876Panel *::after {
+
+  box-sizing: border-box;
+
+}
+
+#p876Panel [hidden] {
+
+  display: none !important;
+
+}
+
+#p876Panel .p876-heading {
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 18px;
+
+}
+
+#p876Panel .p876-eyebrow {
+
+  color: var(--p876-cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+
+}
+
+#p876Panel .p876-heading h2 {
+
+  margin: 6px 0;
+  padding: 0;
+
+  color: var(--p876-text);
+
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 900;
+
+}
+
+#p876Panel .p876-heading p {
+
+  margin: 0;
+
+  color: var(--p876-muted);
+  font-size: 11px;
+
+}
+
+#p876Panel .p876-status {
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+
+}
+
+#p876Panel .p876-current {
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #122837,
+    #101c29
+  );
+
+  border: 1px solid var(--p876-border);
+  border-radius: 10px;
+
+}
+
+#p876Panel .p876-avatar {
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 76px;
+
+  flex: 0 0 76px;
+
+  background: #08131f;
+  border: 1px solid #345267;
+  border-radius: 10px;
+
+  overflow: hidden;
+
+}
+
+#p876Panel .p876-avatar img {
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+}
+
+#p876Panel #p876AgentFallback {
+
+  font-size: 32px;
+  color: var(--p876-cyan);
+
+}
+
+#p876Panel .p876-current-info {
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+
+}
+
+#p876Panel #p876PlayerName {
+
+  color: #fff;
+
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 900;
+
+  overflow-wrap: anywhere;
+
+}
+
+#p876Panel #p876AgentTeam {
+
+  color: var(--p876-cyan);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+
+}
+
+#p876Panel #p876PlayerId {
+
+  color: var(--p876-muted);
+  font-size: 11px;
+
+}
+
+#p876Panel .p876-metrics {
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  margin-top: 12px;
+
+}
+
+#p876Panel .p876-metric {
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  padding: 13px;
+
+  background: var(--p876-card);
+
+  border: 1px solid var(--p876-border);
+  border-radius: 8px;
+
+}
+
+#p876Panel .p876-metric span {
+
+  color: var(--p876-muted);
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.7px;
+
+}
+
+#p876Panel .p876-metric strong {
+
+  color: var(--p876-cyan);
+  font-size: 23px;
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+#p876Panel .p876-progress {
+
+  margin: 15px 0 20px;
+
+}
+
+#p876Panel .p876-progress-track {
+
+  height: 7px;
+
+  background: #263644;
+
+  border-radius: 5px;
+
+  overflow: hidden;
+
+}
+
+#p876Panel #p876ProgressFill {
+
+  height: 100%;
+  width: 0;
+
+  background: var(--p876-cyan);
+
+  transition: width 0.15s linear;
+
+}
+
+#p876Panel #p876ProgressFill[data-tone="good"] {
+
+  background: var(--p876-green);
+
+}
+
+#p876Panel #p876ProgressText {
+
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--p876-muted);
+  font-size: 10px;
+
+}
+
+#p876Panel .p876-section-title {
+
+  margin: 20px 0 9px;
+
+  color: var(--p876-cyan);
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+
+}
+
+#p876Panel .p876-details {
+
+  padding: 4px 12px;
+
+  background: var(--p876-card);
+
+  border: 1px solid var(--p876-border);
+  border-radius: 8px;
+
+}
+
+#p876Panel .p876-detail {
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  padding: 10px 0;
+
+  border-bottom: 1px solid #22313e;
+
+}
+
+#p876Panel .p876-detail:last-child {
+
+  border-bottom: 0;
+
+}
+
+#p876Panel .p876-detail span {
+
+  color: var(--p876-muted);
+  font-size: 10px;
+  font-weight: 700;
+
+}
+
+#p876Panel .p876-detail strong {
+
+  min-width: 0;
+
+  color: var(--p876-text);
+  font-size: 11px;
+
+  text-align: right;
+  overflow-wrap: anywhere;
+
+}
+
+#p876Panel .p876-telemetry {
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+}
+
+#p876Panel .p876-telemetry > div {
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  padding: 12px 5px;
+
+  background: var(--p876-card);
+
+  border: 1px solid var(--p876-border);
+  border-radius: 8px;
+
+}
+
+#p876Panel .p876-telemetry span {
+
+  color: var(--p876-muted);
+  font-size: 10px;
+  font-weight: 700;
+
+}
+
+#p876Panel .p876-telemetry strong {
+
+  font-size: 22px;
+
+}
+
+#p876Panel .p876-telemetry small {
+
+  color: var(--p876-yellow);
+  font-size: 9px;
+
+}
+
+#p876Panel .p876-lock {
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  padding: 11px;
+
+  margin-top: 8px;
+
+  background: #161e28;
+
+  border: 1px solid #423c2f;
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+}
+
+#p876Panel .p876-lock strong {
+
+  color: var(--p876-yellow);
+
+}
+
+#p876Panel .p876-reason {
+
+  margin-top: 12px;
+
+  padding: 12px;
+
+  background: #0c1722;
+
+  border-left: 3px solid var(--p876-cyan);
+
+  color: var(--p876-muted);
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+
+}
+
+#p876Panel [data-tone="good"] {
+
+  color: var(--p876-green);
+
+}
+
+#p876Panel [data-tone="warn"] {
+
+  color: var(--p876-yellow);
+
+}
+
+#p876Panel [data-tone="bad"] {
+
+  color: var(--p876-red);
+
+}
+
+#p876Panel [data-tone="neutral"] {
+
+  color: var(--p876-muted);
+
+}
+
+@media (max-width: 480px) {
+
+  #p876Panel {
+
+    padding: 12px;
+
+  }
+
+  #p876Panel .p876-current {
+
+    gap: 10px;
+    padding: 12px;
+
+  }
+
+  #p876Panel .p876-avatar {
+
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+
+  }
+
+  #p876Panel #p876PlayerName {
+
+    font-size: 20px;
+
+  }
+
+  #p876Panel .p876-metric strong {
+
+    font-size: 19px;
+
+  }
+
+}
