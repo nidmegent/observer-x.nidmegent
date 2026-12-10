@@ -1,0 +1,549 @@
+/* ==========================================
+   OBSERVER X - PHASE 8.4.5.2
+   LIVE SPIKE MONITOR
+========================================== */
+
+#p8452Monitor {
+
+  --p8452-cyan: #35d3e3;
+  --p8452-green: #58d99c;
+  --p8452-red: #ff5369;
+  --p8452-yellow: #ffc66d;
+  --p8452-muted: #8999ac;
+
+  --p8452-card: #111c29;
+  --p8452-border: #344252;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 30px;
+  padding-top: 26px;
+
+  border-top: 1px solid var(--p8452-border);
+
+  color: #edf4fc;
+
+}
+
+
+#p8452Monitor * {
+
+  box-sizing: border-box;
+
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+#p8452Monitor .p8452-heading {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-bottom: 22px;
+
+}
+
+
+#p8452Monitor .p8452-kicker {
+
+  color: var(--p8452-cyan);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+}
+
+
+#p8452Monitor .p8452-heading h2 {
+
+  margin: 8px 0;
+
+  font-size: 24px;
+
+  font-weight: 900;
+
+  letter-spacing: 1px;
+
+}
+
+
+#p8452Monitor .p8452-heading p {
+
+  margin: 0;
+
+  font-size: 12px;
+
+  color: var(--p8452-muted);
+
+}
+
+
+#p8452Live {
+
+  padding: 8px 12px;
+
+  background: rgba(255, 255, 255, .04);
+
+  border: 1px solid var(--p8452-border);
+
+  border-radius: 4px;
+
+  font-size: 11px;
+
+  font-weight: 900;
+
+  letter-spacing: 1px;
+
+}
+
+
+/* ==========================================
+   GRID / CARD
+========================================== */
+
+#p8452Monitor .p8452-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin-bottom: 12px;
+
+}
+
+
+#p8452Monitor .p8452-card {
+
+  min-width: 0;
+
+  padding: 20px;
+
+  background: var(--p8452-card);
+
+  border: 1px solid var(--p8452-border);
+
+  border-radius: 7px;
+
+}
+
+
+#p8452Monitor .p8452-card > span {
+
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: var(--p8452-muted);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.4px;
+
+}
+
+
+#p8452Monitor .p8452-card > strong {
+
+  display: block;
+
+  font-size: 23px;
+
+  font-weight: 900;
+
+  overflow-wrap: anywhere;
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+
+#p8452Monitor .p8452-main {
+
+  margin-bottom: 12px;
+
+}
+
+
+#p8452Monitor #p8452State {
+
+  font-size: clamp(20px, 3vw, 34px);
+
+  font-weight: 900;
+
+  letter-spacing: 1px;
+
+}
+
+
+/* ==========================================
+   STATE COLORS
+========================================== */
+
+#p8452Monitor [data-tone="cyan"] {
+
+  color: var(--p8452-cyan);
+
+}
+
+
+#p8452Monitor [data-tone="green"] {
+
+  color: var(--p8452-green);
+
+}
+
+
+#p8452Monitor [data-tone="red"] {
+
+  color: var(--p8452-red);
+
+}
+
+
+#p8452Monitor [data-tone="yellow"] {
+
+  color: var(--p8452-yellow);
+
+}
+
+
+#p8452Monitor [data-tone="muted"] {
+
+  color: var(--p8452-muted);
+
+}
+
+
+/* ==========================================
+   DIVIDER / INFORMATION ROW
+========================================== */
+
+#p8452Monitor .p8452-divider {
+
+  height: 1px;
+
+  margin: 18px 0;
+
+  background: var(--p8452-border);
+
+}
+
+
+#p8452Monitor .p8452-row {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-bottom: 12px;
+
+}
+
+
+#p8452Monitor .p8452-row > span {
+
+  color: var(--p8452-muted);
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: .8px;
+
+}
+
+
+#p8452Monitor .p8452-row > strong {
+
+  font-size: 13px;
+
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================
+   PROGRESS BARS
+========================================== */
+
+#p8452Monitor .p8452-progress-group {
+
+  margin-top: 20px;
+
+}
+
+
+#p8452Monitor .p8452-progress-group
+.p8452-row {
+
+  margin-bottom: 8px;
+
+}
+
+
+#p8452Monitor .p8452-track {
+
+  width: 100%;
+
+  height: 9px;
+
+  background: #293746;
+
+  border-radius: 3px;
+
+  overflow: hidden;
+
+}
+
+
+#p8452Monitor .p8452-fill {
+
+  width: 0;
+
+  height: 100%;
+
+  background: var(--p8452-cyan);
+
+  border-radius: 3px;
+
+  transition:
+    width .18s linear,
+    background .2s ease;
+
+}
+
+
+#p8452Monitor .p8452-plant {
+
+  background: var(--p8452-yellow);
+
+}
+
+
+#p8452Monitor .p8452-defuse {
+
+  background: var(--p8452-cyan);
+
+}
+
+
+#p8452Monitor #p8452ActionBar
+[data-action="PLANTING"] {
+
+  background: var(--p8452-yellow);
+
+}
+
+
+#p8452Monitor
+#p8452ActionBar[data-action="PLANTING"] {
+
+  background: var(--p8452-yellow);
+
+}
+
+
+#p8452Monitor
+#p8452ActionBar[data-action="DEFUSING"] {
+
+  background: var(--p8452-cyan);
+
+}
+
+
+#p8452PlantValue {
+
+  color: var(--p8452-yellow);
+
+}
+
+
+#p8452DefuseValue {
+
+  color: var(--p8452-cyan);
+
+}
+
+
+/* ==========================================
+   EVENT DETAILS
+========================================== */
+
+#p8452Monitor #p8452Event {
+
+  font-size: 17px;
+
+  letter-spacing: .5px;
+
+}
+
+
+#p8452Monitor #p8452Reason {
+
+  margin: 10px 0 0;
+
+  color: var(--p8452-muted);
+
+  font-size: 11px;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+#p8452Monitor .p8452-footer {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  padding: 16px 0;
+
+}
+
+
+#p8452Monitor .p8452-footer span {
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  color: var(--p8452-muted);
+
+}
+
+
+#p8452Monitor .p8452-footer strong {
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  color: var(--p8452-cyan);
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================
+   WARNING
+========================================== */
+
+#p8452Monitor .p8452-warning {
+
+  padding: 14px;
+
+  background: rgba(255, 198, 109, .08);
+
+  border-left: 3px solid var(--p8452-yellow);
+
+  color: var(--p8452-yellow);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+
+}
+
+
+#p8452Monitor [hidden] {
+
+  display: none !important;
+
+}
+
+
+#p8452Monitor .p8452-note {
+
+  margin: 14px 0 0;
+
+  color: var(--p8452-muted);
+
+  font-size: 10px;
+
+  line-height: 1.7;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+  #p8452Monitor .p8452-card {
+
+    padding: 14px;
+
+  }
+
+  #p8452Monitor .p8452-card > strong {
+
+    font-size: 17px;
+
+  }
+
+  #p8452Monitor .p8452-heading h2 {
+
+    font-size: 20px;
+
+  }
+
+  #p8452Monitor #p8452State {
+
+    font-size: 22px;
+
+  }
+
+  #p8452Monitor #p8452Event {
+
+    font-size: 13px;
+
+  }
+
+}
