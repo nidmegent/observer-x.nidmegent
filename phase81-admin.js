@@ -529,7 +529,19 @@ async function setMode(mode) {
 
   try {
 
+    
     const changes = buildModeChanges(mode);
+
+    changes["recognition/spectator"] = null;
+
+    changes["spectatorSync"] = null;
+
+    changes["status/spectatorSync"] =
+      mode === "auto"
+        ? "ARMING"
+        : "STANDBY";
+
+    changes["status/spectatorAutoWrite"] = false;
 
     await saveChanges(changes);
 
@@ -553,16 +565,38 @@ async function setMode(mode) {
 
 }
 
+
 async function saveFeature(key, enabled) {
 
-  await saveChanges({
+  if (
+    !FEATURES.some(
+      ([featureKey]) => featureKey === key
+    ) ||
+    typeof enabled !== "boolean"
+  ) return;
+
+  const changes = {
 
     [`settings/${key}`]: enabled
 
-  });
+  };
+
+  if (key === "spectator") {
+
+    changes["recognition/spectator"] = null;
+
+    changes["spectatorSync"] = null;
+
+    changes["status/spectatorSync"] =
+      enabled ? "ARMING" : "STANDBY";
+
+    changes["status/spectatorAutoWrite"] = false;
+
+  }
+
+  await saveChanges(changes);
 
 }
-
 
 /* ==========================================
    INITIALIZE
