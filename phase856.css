@@ -1,0 +1,735 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 8.5.6
+   LIVE KILL FEED MONITOR
+========================================== */
+
+#p856Panel {
+
+    --p856-cyan: #35d3e3;
+    --p856-red: #ff5369;
+    --p856-green: #58d99c;
+    --p856-yellow: #ffc66d;
+    --p856-gray: #8999ac;
+
+    --p856-team-a: var(--p37-team-a, #35d3e3);
+    --p856-team-b: var(--p37-team-b, #ff5369);
+
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    margin-top: 24px;
+    padding: 20px;
+
+    color: #edf5ff;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(53, 211, 227, 0.045),
+            transparent 55%
+        ),
+        #080e18;
+
+    border: 1px solid #293847;
+    border-top: 2px solid var(--p856-cyan);
+
+    border-radius: 10px;
+
+}
+
+#p856Panel * {
+
+    box-sizing: border-box;
+
+}
+
+#p856Panel [data-tone="green"] {
+
+    color: var(--p856-green);
+
+}
+
+#p856Panel [data-tone="red"] {
+
+    color: var(--p856-red);
+
+}
+
+#p856Panel [data-tone="yellow"] {
+
+    color: var(--p856-yellow);
+
+}
+
+#p856Panel [data-tone="cyan"] {
+
+    color: var(--p856-cyan);
+
+}
+
+#p856Panel [data-tone="gray"] {
+
+    color: var(--p856-gray);
+
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+#p856Panel .p856-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+}
+
+#p856Panel .p856-kicker {
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.6px;
+
+    color: var(--p856-gray);
+
+    margin-bottom: 5px;
+
+}
+
+#p856Panel .p856-header h3 {
+
+    margin: 0;
+
+    font-size: 19px;
+
+    line-height: 1.3;
+
+    font-weight: 800;
+
+    letter-spacing: 0.6px;
+
+    color: var(--p856-cyan);
+
+}
+
+#p856Panel .p856-version {
+
+    flex-shrink: 0;
+
+    font-size: 11px;
+
+    color: var(--p856-gray);
+
+}
+
+#p856Panel .p856-connection {
+
+    padding: 11px 13px;
+
+    margin-bottom: 16px;
+
+    background: #111c29;
+
+    border: 1px solid #293847;
+
+    border-radius: 5px;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+
+}
+
+
+/* ==========================================
+   METRICS
+========================================== */
+
+#p856Panel .p856-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+#p856Panel .p856-grid-three {
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+}
+
+#p856Panel .p856-metric {
+
+    min-width: 0;
+
+    padding: 14px 12px;
+
+    background: #111c29;
+
+    border: 1px solid #263544;
+
+    border-radius: 6px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+}
+
+#p856Panel .p856-metric > span {
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.6px;
+
+    color: var(--p856-gray);
+
+}
+
+#p856Panel .p856-metric > strong {
+
+    font-size: 17px;
+
+    font-weight: 800;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+#p856Panel #p856Sync,
+#p856Panel #p856Recognition {
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   SECTIONS
+========================================== */
+
+#p856Panel .p856-section {
+
+    margin-top: 20px;
+
+    padding: 16px;
+
+    background: rgba(17, 28, 41, 0.6);
+
+    border: 1px solid #263544;
+
+    border-radius: 7px;
+
+}
+
+#p856Panel .p856-section-title {
+
+    color: var(--p856-cyan);
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    margin-bottom: 14px;
+
+}
+
+
+/* ==========================================
+   PLAYER REGISTRY
+========================================== */
+
+#p856Panel .p856-roster {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+}
+
+#p856Panel .p856-team {
+
+    min-width: 0;
+
+    padding: 12px;
+
+    background: #080e18;
+
+    border: 1px solid #263544;
+
+    border-radius: 6px;
+
+}
+
+#p856Panel .p856-team[data-team="teamA"] {
+
+    border-top: 2px solid var(--p856-team-a);
+
+}
+
+#p856Panel .p856-team[data-team="teamB"] {
+
+    border-top: 2px solid var(--p856-team-b);
+
+}
+
+#p856Panel .p856-team-title {
+
+    font-size: 13px;
+
+    font-weight: 800;
+
+    margin-bottom: 12px;
+
+    overflow-wrap: anywhere;
+
+}
+
+#p856Panel
+.p856-team[data-team="teamA"]
+.p856-team-title {
+
+    color: var(--p856-team-a);
+
+}
+
+#p856Panel
+.p856-team[data-team="teamB"]
+.p856-team-title {
+
+    color: var(--p856-team-b);
+
+}
+
+#p856Panel .p856-player {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid #202e3c;
+
+}
+
+#p856Panel .p856-player:last-child {
+
+    border-bottom: none;
+
+}
+
+#p856Panel .p856-player-dot {
+
+    width: 8px;
+
+    height: 8px;
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+
+    background: #536273;
+
+}
+
+#p856Panel
+.p856-player-dot[data-state="registered"] {
+
+    background: var(--p856-green);
+
+}
+
+#p856Panel
+.p856-player-dot[data-state="empty"] {
+
+    background: var(--p856-yellow);
+
+}
+
+#p856Panel .p856-player-info {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+
+}
+
+#p856Panel .p856-player-name {
+
+    font-size: 13px;
+
+    overflow-wrap: anywhere;
+
+}
+
+#p856Panel .p856-player-agent {
+
+    font-size: 11px;
+
+    color: #a6b7c9;
+
+}
+
+#p856Panel .p856-player-id {
+
+    font-size: 10px;
+
+    color: var(--p856-gray);
+
+}
+
+#p856Panel .p856-note {
+
+    font-size: 10px;
+
+    line-height: 1.5;
+
+    margin-top: 12px;
+
+    color: var(--p856-gray);
+
+}
+
+
+/* ==========================================
+   EVENT DETECTION DETAILS
+========================================== */
+
+#p856Panel .p856-detail {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #263544;
+
+}
+
+#p856Panel .p856-detail:last-child {
+
+    border-bottom: none;
+
+    padding-bottom: 0;
+
+}
+
+#p856Panel .p856-detail > span {
+
+    flex-shrink: 0;
+
+    color: var(--p856-gray);
+
+    font-size: 11px;
+
+}
+
+#p856Panel .p856-detail > strong {
+
+    min-width: 0;
+
+    font-size: 11px;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   EVENT HISTORY
+========================================== */
+
+#p856Panel .p856-history-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom: 14px;
+
+}
+
+#p856Panel
+.p856-history-header
+.p856-section-title {
+
+    margin-bottom: 0;
+
+}
+
+#p856Panel #p856HistoryLabel {
+
+    color: var(--p856-gray);
+
+    font-size: 10px;
+
+}
+
+#p856Panel .p856-history {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    max-height: 460px;
+
+    overflow-y: auto;
+
+    padding-right: 4px;
+
+    scrollbar-width: thin;
+
+    scrollbar-color: #34485a #080e18;
+
+}
+
+#p856Panel .p856-event {
+
+    padding: 12px;
+
+    background: #080e18;
+
+    border: 1px solid #263544;
+
+    border-radius: 5px;
+
+}
+
+#p856Panel .p856-event-top,
+#p856Panel .p856-event-bottom {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    font-size: 10px;
+
+    color: var(--p856-gray);
+
+}
+
+#p856Panel .p856-event-body {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(60px, 100px)
+        minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 15px 0;
+
+}
+
+#p856Panel .p856-event-player {
+
+    font-size: 13px;
+
+    font-weight: 800;
+
+    overflow-wrap: anywhere;
+
+}
+
+#p856Panel
+.p856-event-player:last-child {
+
+    text-align: right;
+
+}
+
+#p856Panel .p856-team-a {
+
+    color: var(--p856-team-a);
+
+}
+
+#p856Panel .p856-team-b {
+
+    color: var(--p856-team-b);
+
+}
+
+#p856Panel .p856-event-action {
+
+    padding: 6px 4px;
+
+    background: #182534;
+
+    border: 1px solid #344252;
+
+    border-radius: 4px;
+
+    color: #d9e4f0;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    text-align: center;
+
+    overflow-wrap: anywhere;
+
+}
+
+#p856Panel .p856-empty {
+
+    padding: 30px 12px;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    letter-spacing: 0.6px;
+
+    color: var(--p856-gray);
+
+    border: 1px dashed #344252;
+
+    border-radius: 5px;
+
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+#p856Panel .p856-footer {
+
+    margin-top: 18px;
+
+    padding: 12px;
+
+    background: #111c29;
+
+    border: 1px solid #293847;
+
+    border-radius: 5px;
+
+    color: var(--p856-gray);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    line-height: 1.5;
+
+    letter-spacing: 0.8px;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+
+    #p856Panel .p856-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    #p856Panel {
+
+        padding: 12px;
+
+    }
+
+    #p856Panel .p856-section {
+
+        padding: 10px;
+
+    }
+
+    #p856Panel .p856-roster {
+
+        grid-template-columns:
+            minmax(0, 1fr);
+
+    }
+
+    #p856Panel .p856-header h3 {
+
+        font-size: 15px;
+
+    }
+
+    #p856Panel .p856-metric > strong {
+
+        font-size: 14px;
+
+    }
+
+}
