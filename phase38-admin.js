@@ -26,6 +26,10 @@ import {
   MATCH_ID
 } from "./firebase-config.js";
 
+import {
+  buildManualOverride
+} from "./manual_override.js?v=867";
+
 const app = getApps()[0] || initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -87,21 +91,56 @@ function playerStats(teamKey, index) {
 }
 
 async function writeChanges(changes, message) {
+
   if (!signedIn || busy) return;
 
   busy = true;
+
   panel.classList.add("p38-busy");
 
+  status("MANUAL OVERRIDE — 保存中...");
+
   try {
-    await update(matchRef, changes);
-    status(message);
+
+    const payload = buildManualOverride(changes);
+
+    // Player stats and manual mode are
+    // committed in one atomic update.
+
+    await update(matchRef, payload);
+
+    status(
+
+      message +
+
+      " / MANUAL OVERRIDE ACTIVE"
+
+    );
+
   } catch (error) {
-    console.error("Phase 3.8:", error);
-    status("保存エラー: " + error.message);
+
+    console.error(
+
+      "Phase 8.6.7:",
+
+      error
+
+    );
+
+    status(
+
+      "保存エラー: " + error.message
+
+    );
+
   } finally {
+
     busy = false;
+
     panel.classList.remove("p38-busy");
+
   }
+
 }
 
 function createPlayer(teamKey, index, player) {
