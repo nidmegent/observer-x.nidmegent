@@ -27,6 +27,9 @@ import {
   MATCH_ID
 } from "./firebase-config.js";
 
+import {
+  buildModeChanges
+} from "./manual_override.js?v=867";
 
 const app = getApps().length
   ? getApp()
@@ -480,21 +483,75 @@ async function saveChanges(changes) {
 }
 
 
+
+// ==========================================
+// PHASE 8.6.7
+// SAFE ENGINE MODE SWITCH
+// ==========================================
+
 async function setMode(mode) {
+
+  if (
+
+    mode !== "manual" &&
+
+    mode !== "auto"
+
+  ) return;
 
   if (mode === "auto" && !isOnline()) {
 
     $("p81Message").textContent =
+
       "AUTO ENGINEを起動してください";
 
     return;
 
   }
 
-  await saveChanges({ mode });
+  if (mode === "auto") {
+
+    const confirmed = window.confirm(
+
+      "AUTO MODEを再開しますか？\n\n" +
+
+      "過去の認識情報を破棄し、" +
+
+      "新しい認識情報から監視を再開します。\n\n" +
+
+      "Phase 9まではKDA自動書き込みは無効です。"
+
+    );
+
+    if (!confirmed) return;
+
+  }
+
+  try {
+
+    const changes = buildModeChanges(mode);
+
+    await saveChanges(changes);
+
+  } catch (error) {
+
+    console.error(
+
+      "Phase 8.6.7 MODE SWITCH:",
+
+      error
+
+    );
+
+    $("p81Message").textContent =
+
+      "モード切り替えエラー: " +
+
+      error.message;
+
+  }
 
 }
-
 
 async function saveFeature(key, enabled) {
 
