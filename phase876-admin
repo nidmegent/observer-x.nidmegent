@@ -1,0 +1,1103 @@
+
+/* ==========================================
+   OBSERVER X
+   PHASE 8.7.6
+   LIVE SPECTATOR MONITOR
+========================================== */
+
+import {
+  getApps,
+  getApp,
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+import {
+  firebaseConfig,
+  MATCH_ID
+} from "./firebase-config.js";
+
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
+
+const db = getDatabase(app);
+
+const matchRef = ref(
+  db,
+  `matches/${MATCH_ID}`
+);
+
+const connectedRef = ref(
+  db,
+  ".info/connected"
+);
+
+const offsetRef = ref(
+  db,
+  ".info/serverTimeOffset"
+);
+
+const HEARTBEAT_TIMEOUT = 8000;
+
+const SYNC_TIMEOUT = 6000;
+
+const IDENTITY_TIMEOUT = 3000;
+
+let match = {};
+
+let connected = false;
+
+let dataReady = false;
+
+let offsetReady = false;
+
+let serverOffset = 0;
+
+let readError = false;
+
+const $ = id => document.getElementById(id);
+
+
+/* ==========================================
+   HELPERS
+========================================== */
+
+function object(value) {
+
+  return value &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+      ? value
+      : {};
+
+}
+
+function fresh(timestamp, timeout) {
+
+  if (
+    !offsetReady ||
+    typeof timestamp !== "number" ||
+    !Number.isFinite(timestamp)
+  ) return false;
+
+  const age =
+    Date.now() + serverOffset - timestamp;
+
+  return age >= -1000 && age < timeout;
+
+}
+
+function text(id, value) {
+
+  const node = $(id);
+
+  if (!node) return;
+
+  node.textContent =
+    value === null ||
+    value === undefined ||
+    value === ""
+      ? "--"
+      : String(value);
+
+}
+
+function tone(id, value) {
+
+  const node = $(id);
+
+  if (!node) return;
+
+  node.dataset.tone = value;
+
+}
+
+function number(value, fallback = 0) {
+
+  return typeof value === "number" &&
+    Number.isFinite(value)
+      ? value
+      : fallback;
+
+}
+
+function normalize(value) {
+
+  return typeof value === "string"
+    ? value.normalize("NFKC")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+    : "";
+
+}
+
+
+/* ==========================================
+   MOUNT PANEL
+========================================== */
+
+function mountPanel() {
+
+  if ($("p876Panel")) return true;
+
+  const parent = $("p81Panel");
+
+  if (!parent) return false;
+
+  const panel = document.createElement("section");
+
+  panel.id = "p876Panel";
+
+  panel.innerHTML = `
+
+    <div class="p876-heading">
+
+      <div>
+
+        <span class="p876-eyebrow">
+          OBSERVER X / PHASE 8.7.6
+        </span>
+
+        <h2>LIVE SPECTATOR MONITOR</h2>
+
+        <p>観戦対象リアルタイム監視</p>
+
+      </div>
+
+      <strong id="p876Connection"
+              class="p876-status">
+        OFFLINE
+      </strong>
+
+    </div>
+
+    <div class="p876-current">
+
+      <div class="p876-avatar">
+
+        <img id="p876AgentImage"
+             alt=""
+             hidden>
+
+        <span id="p876AgentFallback">
+          ◈
+        </span>
+
+      </div>
+
+      <div class="p876-current-info">
+
+        <span class="p876-eyebrow">
+          CURRENT SPECTATOR
+        </span>
+
+        <strong id="p876PlayerName">
+          --
+        </strong>
+
+        <span id="p876AgentTeam">
+          --
+        </span>
+
+        <span id="p876PlayerId">
+          --
+        </span>
+
+        <strong id="p876Identity"
+                class="p876-status">
+          NOT CONFIRMED
+        </strong>
+
+      </div>
+
+    </div>
+
+    <div class="p876-metrics">
+
+      <div class="p876-metric">
+        <span>MATCH SCORE</span>
+        <strong id="p876Confidence">--</strong>
+      </div>
+
+      <div class="p876-metric">
+        <span>STABLE FRAMES</span>
+        <strong id="p876Frames">0 / 5</strong>
+      </div>
+
+      <div class="p876-metric">
+        <span>STABLE TIME</span>
+        <strong id="p876Duration">0.00s</strong>
+      </div>
+
+      <div class="p876-metric">
+        <span>SWITCH COUNT</span>
+        <strong id="p876SwitchCount">0</strong>
+      </div>
+
+    </div>
+
+    <div class="p876-progress">
+
+      <div class="p876-progress-track">
+
+        <div id="p876ProgressFill"></div>
+
+      </div>
+
+      <span id="p876ProgressText">
+        WAITING FOR IDENTITY
+      </span>
+
+    </div>
+
+    <div class="p876-section-title">
+      ENGINE STATUS
+    </div>
+
+    <div class="p876-details">
+
+      ${[
+        ["Recognition", "RECOGNITION ENGINE"],
+        ["Resolver", "IDENTITY RESOLVER"],
+        ["Switch", "SWITCH DETECTOR"],
+        ["State", "STATE ENGINE"],
+        ["Sync", "FIREBASE SYNC"],
+        ["Mode", "SYNC MODE"]
+      ].map(([id, label]) => `
+
+        <div class="p876-detail">
+
+          <span>${label}</span>
+
+          <strong id="p876${id}">
+            --
+          </strong>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+    <div class="p876-section-title">
+      SPECTATOR DIAGNOSTICS
+    </div>
+
+    <div class="p876-details">
+
+      ${[
+        ["Candidate", "CANDIDATE ID"],
+        ["Previous", "PREVIOUS PLAYER"],
+        ["Epoch", "IDENTITY EPOCH"],
+        ["Generation", "SAFETY GENERATION"],
+        ["Revision", "ROSTER REVISION"],
+        ["Event", "CURRENT EVENT"],
+        ["LastSync", "LAST SYNC"]
+      ].map(([id, label]) => `
+
+        <div class="p876-detail">
+
+          <span>${label}</span>
+
+          <strong id="p876${id}">
+            --
+          </strong>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+    <div class="p876-section-title">
+      PLAYER TELEMETRY
+    </div>
+
+    <div class="p876-telemetry">
+
+      <div>
+        <span>HP</span>
+        <strong>--</strong>
+        <small>PHASE 8.8</small>
+      </div>
+
+      <div>
+        <span>ARMOR</span>
+        <strong>--</strong>
+        <small>PHASE 8.8</small>
+      </div>
+
+      <div>
+        <span>ABILITIES</span>
+        <strong>--</strong>
+        <small>PHASE 8.9</small>
+      </div>
+
+    </div>
+
+    <div class="p876-lock">
+
+      <span>PLAYER DATA LINK</span>
+
+      <strong id="p876DataLink">
+        LOCKED
+      </strong>
+
+    </div>
+
+    <div class="p876-lock">
+
+      <span>PLAYER DATA WRITE</span>
+
+      <strong id="p876Write">
+        LOCKED
+      </strong>
+
+    </div>
+
+    <div id="p876Reason"
+         class="p876-reason"
+         role="status">
+
+      WAITING FOR ENGINE
+
+    </div>
+
+  `;
+
+  parent.appendChild(panel);
+
+  $("p876AgentImage").addEventListener(
+    "error",
+    () => {
+
+      $("p876AgentImage").hidden = true;
+
+      $("p876AgentFallback").hidden = false;
+
+    }
+  );
+
+  return true;
+
+}
+
+
+/* ==========================================
+   ROSTER VALIDATION
+========================================== */
+
+function registeredPlayer(result) {
+
+  const team = result.teamKey;
+
+  const index = result.playerIndex;
+
+  if (
+    !["teamA", "teamB"].includes(team) ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index > 4 ||
+    result.playerId !== `${team}_${index}`
+  ) return null;
+
+  const player =
+    match[team]?.players?.[index];
+
+  if (!player) return null;
+
+  if (
+    !normalize(player.name) ||
+    !normalize(player.agent) ||
+    normalize(player.name) !==
+      normalize(result.playerName) ||
+    normalize(player.agent) !==
+      normalize(result.agent)
+  ) return null;
+
+  return player;
+
+}
+
+
+/* ==========================================
+   AGENT IMAGE
+========================================== */
+
+function renderAgentImage(player) {
+
+  const image = $("p876AgentImage");
+
+  const fallback = $("p876AgentFallback");
+
+  let url = "";
+
+  try {
+
+    if (
+      player &&
+      typeof player.iconUrl === "string" &&
+      player.iconUrl.trim()
+    ) {
+
+      const parsed = new URL(
+        player.iconUrl,
+        document.baseURI
+      );
+
+      if (parsed.protocol === "https:") {
+
+        url = parsed.href;
+
+      }
+
+    }
+
+  } catch {
+
+    url = "";
+
+  }
+
+  if (!url) {
+
+    image.hidden = true;
+
+    fallback.hidden = false;
+
+    image.removeAttribute("src");
+
+    return;
+
+  }
+
+  if (image.getAttribute("src") !== url) {
+
+    image.hidden = false;
+
+    fallback.hidden = true;
+
+    image.src = url;
+
+  }
+
+}
+
+
+/* ==========================================
+   STATUS COLORS
+========================================== */
+
+function stateTone(state) {
+
+  if ([
+    "READY",
+    "STABLE",
+    "RESOLVED",
+    "CANDIDATE",
+    "ONLINE",
+    "CONFIRMED"
+  ].includes(state)) return "good";
+
+  if ([
+    "ERROR",
+    "BLOCKED",
+    "STALE",
+    "LOST",
+    "OFFLINE"
+  ].includes(state)) return "bad";
+
+  if ([
+    "SWITCHING",
+    "ACQUIRING",
+    "WAITING",
+    "WAITING_FOR_CALIBRATION",
+    "WAITING_FOR_TEMPLATES"
+  ].includes(state)) return "warn";
+
+  return "neutral";
+
+}
+
+function renderState(id, state) {
+
+  text(id, state);
+
+  tone(id, stateTone(state));
+
+}
+
+
+/* ==========================================
+   MAIN RENDER
+========================================== */
+
+function render() {
+
+  if (!mountPanel()) return;
+
+  const engine = object(match.autoEngine);
+
+  const status = object(engine.status);
+
+  const settings = object(engine.settings);
+
+  const override = object(
+    engine.manualOverride
+  );
+
+  const sync = object(
+    engine.spectatorSync
+  );
+
+  const result = object(
+    engine.recognition?.spectator
+  );
+
+  const registry = object(
+    engine.recognition?.playerRegistry
+  );
+
+  const online = (
+
+    connected &&
+    dataReady &&
+    !readError &&
+    status.online === true &&
+    fresh(
+      status.lastHeartbeat,
+      HEARTBEAT_TIMEOUT
+    )
+
+  );
+
+  const overrideActive = (
+
+    override.active === true &&
+    typeof override.controlRevision === "string" &&
+    override.controlRevision ===
+      engine.controlRevision
+
+  );
+
+  const active = (
+
+    online &&
+    !overrideActive &&
+    engine.mode === "auto" &&
+    status.activeMode === "auto" &&
+    settings.spectator !== false
+
+  );
+
+  const syncFresh = (
+
+    active &&
+    sync.version === "8.7.5" &&
+    fresh(sync.updatedAt, SYNC_TIMEOUT) &&
+    sync.controlRevision === engine.controlRevision &&
+    sync.generation === status.safetyGeneration
+
+  );
+
+  const resultFresh = (
+
+    syncFresh &&
+    result.version === "8.7.4" &&
+    result.syncVersion === "8.7.5" &&
+    fresh(result.updatedAt, SYNC_TIMEOUT) &&
+    result.controlRevision === engine.controlRevision &&
+    result.generation === sync.generation &&
+    typeof result.rosterRevision === "string" &&
+    result.rosterRevision === sync.rosterRevision
+
+  );
+
+  const current = resultFresh
+    ? result
+    : {};
+
+  const player = registeredPlayer(current);
+
+  const rosterFresh = (
+
+    registry.state === "READY" &&
+    registry.registeredPlayers === 10 &&
+    fresh(registry.updatedAt, SYNC_TIMEOUT) &&
+    registry.revision === current.rosterRevision
+
+  );
+
+  const confirmed = (
+
+    resultFresh &&
+    rosterFresh &&
+    Boolean(player) &&
+    current.state === "READY" &&
+    current.confirmed === true &&
+    current.identityStable === true &&
+    typeof current.identityEpoch === "string" &&
+    Boolean(current.identityEpoch) &&
+    current.dataLinkAllowed === false &&
+    current.autoWriteEnabled === false &&
+    fresh(
+      current.recognizedAt,
+      IDENTITY_TIMEOUT
+    )
+
+  );
+
+  renderState(
+    "p876Connection",
+    online ? "ONLINE" : "OFFLINE"
+  );
+
+  text(
+    "p876PlayerName",
+    confirmed ? current.playerName : "--"
+  );
+
+  text(
+    "p876AgentTeam",
+    confirmed
+      ? `${current.agent} / ${
+          match[current.teamKey]?.name ||
+          current.teamKey
+        }`
+      : "--"
+  );
+
+  text(
+    "p876PlayerId",
+    confirmed ? current.playerId : "--"
+  );
+
+  renderState(
+    "p876Identity",
+    confirmed
+      ? "CONFIRMED"
+      : "NOT CONFIRMED"
+  );
+
+  renderAgentImage(
+    confirmed ? player : null
+  );
+
+  text(
+    "p876Confidence",
+    confirmed
+      ? `${number(current.confidence).toFixed(1)}%`
+      : "--"
+  );
+
+  const frames = number(
+    current.stableFrames
+  );
+
+  const required = Math.max(
+    1,
+    number(current.requiredFrames, 5)
+  );
+
+  const duration = number(
+    current.stableDuration
+  );
+
+  text(
+    "p876Frames",
+    `${frames} / ${required}`
+  );
+
+  text(
+    "p876Duration",
+    `${duration.toFixed(2)}s`
+  );
+
+  text(
+    "p876SwitchCount",
+    resultFresh
+      ? number(current.switchCount)
+      : "--"
+  );
+
+  let progress = Math.max(
+
+    0,
+
+    Math.min(
+
+      1,
+
+      frames / required,
+
+      duration / 0.4
+
+    )
+
+  );
+
+  if (confirmed) progress = 1;
+
+  if (!confirmed) {
+
+    progress = Math.min(progress, 0.99);
+
+  }
+
+  $("p876ProgressFill").style.width =
+    `${progress * 100}%`;
+
+  $("p876ProgressFill").dataset.tone =
+    confirmed ? "good" : "neutral";
+
+  text(
+
+    "p876ProgressText",
+
+    confirmed
+      ? "IDENTITY STABILITY CONFIRMED"
+      : "WAITING FOR VALID IDENTITY"
+
+  );
+
+  renderState(
+
+    "p876Recognition",
+
+    current.recognitionState ||
+      "STANDBY"
+
+  );
+
+  renderState(
+
+    "p876Resolver",
+
+    current.identityState ||
+      "STANDBY"
+
+  );
+
+  renderState(
+
+    "p876Switch",
+
+    current.switchState ||
+      "STANDBY"
+
+  );
+
+  renderState(
+
+    "p876State",
+
+    confirmed
+      ? "READY"
+      : current.state === "READY"
+        ? "STALE"
+        : current.state || "STANDBY"
+
+  );
+
+  renderState(
+
+    "p876Sync",
+
+    !online
+      ? "OFFLINE"
+      : !active
+        ? "STANDBY"
+        : syncFresh
+          ? sync.state || "WAITING"
+          : "WAITING"
+
+  );
+
+  text(
+
+    "p876Mode",
+
+    syncFresh
+      ? sync.mode
+      : "--"
+
+  );
+
+  text(
+    "p876Candidate",
+    current.candidateId
+  );
+
+  text(
+    "p876Previous",
+    current.previousPlayerId
+  );
+
+  text(
+    "p876Epoch",
+    confirmed
+      ? current.identityEpoch.slice(0, 12)
+      : "--"
+  );
+
+  text(
+    "p876Generation",
+    syncFresh
+      ? sync.generation
+      : "--"
+  );
+
+  text(
+    "p876Revision",
+    resultFresh
+      ? current.rosterRevision.slice(0, 12)
+      : "--"
+  );
+
+  text(
+    "p876Event",
+    current.event || "NONE"
+  );
+
+  text(
+
+    "p876LastSync",
+
+    syncFresh
+
+      ? new Date(
+          sync.updatedAt
+        ).toLocaleTimeString("ja-JP")
+
+      : "--"
+
+  );
+
+  const unexpectedWrite = (
+
+    status.spectatorAutoWrite === true ||
+
+    sync.autoWriteEnabled === true ||
+
+    result.autoWriteEnabled === true
+
+  );
+
+  const unexpectedLink = (
+
+    sync.dataLinkAllowed === true ||
+
+    result.dataLinkAllowed === true
+
+  );
+
+  text(
+
+    "p876Write",
+
+    unexpectedWrite
+      ? "UNEXPECTED ENABLED"
+      : syncFresh &&
+        sync.autoWriteEnabled === false &&
+        status.spectatorAutoWrite === false
+          ? "LOCKED"
+          : "UNVERIFIED"
+
+  );
+
+  tone(
+
+    "p876Write",
+
+    unexpectedWrite ? "bad" : "warn"
+
+  );
+
+  text(
+
+    "p876DataLink",
+
+    unexpectedLink
+      ? "UNEXPECTED ENABLED"
+      : syncFresh &&
+        sync.dataLinkAllowed === false
+          ? "LOCKED"
+          : "UNVERIFIED"
+
+  );
+
+  tone(
+
+    "p876DataLink",
+
+    unexpectedLink ? "bad" : "warn"
+
+  );
+
+  let reason = "WAITING FOR ENGINE";
+
+  if (readError) {
+
+    reason = "FIREBASE READ ERROR";
+
+  } else if (!online) {
+
+    reason = "ENGINE OFFLINE";
+
+  } else if (overrideActive) {
+
+    reason = "MANUAL OVERRIDE ACTIVE";
+
+  } else if (engine.mode !== "auto") {
+
+    reason = "MANUAL MODE";
+
+  } else if (settings.spectator === false) {
+
+    reason = "SPECTATOR FEATURE DISABLED";
+
+  } else if (!active) {
+
+    reason = "WAITING FOR AUTO ENGINE";
+
+  } else if (!syncFresh) {
+
+    reason = "WAITING FOR FRESH SYNC";
+
+  } else if (
+    current.state === "READY" &&
+    !confirmed
+  ) {
+
+    reason = "IDENTITY STALE OR CONTEXT MISMATCH";
+
+  } else {
+
+    reason = current.reason ||
+      sync.reason ||
+      "WAITING";
+
+  }
+
+  text("p876Reason", reason);
+
+}
+
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+if (!mountPanel()) {
+
+  const observer = new MutationObserver(() => {
+
+    if (mountPanel()) {
+
+      observer.disconnect();
+
+      render();
+
+    }
+
+  });
+
+  observer.observe(document.body, {
+
+    childList: true,
+
+    subtree: true
+
+  });
+
+}
+
+onValue(
+
+  matchRef,
+
+  snapshot => {
+
+    match = snapshot.val() || {};
+
+    dataReady = true;
+
+    readError = false;
+
+    render();
+
+  },
+
+  error => {
+
+    console.error(
+      "SPECTATOR MONITOR:",
+      error
+    );
+
+    match = {};
+
+    dataReady = false;
+
+    readError = true;
+
+    render();
+
+  }
+
+);
+
+onValue(
+
+  connectedRef,
+
+  snapshot => {
+
+    connected =
+      snapshot.val() === true;
+
+    render();
+
+  }
+
+);
+
+onValue(
+
+  offsetRef,
+
+  snapshot => {
+
+    const value = snapshot.val();
+
+    offsetReady = (
+      typeof value === "number" &&
+      Number.isFinite(value)
+    );
+
+    serverOffset = offsetReady
+      ? value
+      : 0;
+
+    render();
+
+  },
+
+  () => {
+
+    offsetReady = false;
+
+    render();
+
+  }
+
+);
+
+setInterval(render, 250);
