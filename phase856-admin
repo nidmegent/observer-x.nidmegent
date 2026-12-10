@@ -1,0 +1,1565 @@
+
+import {
+    initializeApp,
+    getApps,
+    getApp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+    getDatabase,
+    ref,
+    onValue,
+    query,
+    orderByChild,
+    limitToLast
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+import {
+    firebaseConfig,
+    MATCH_ID
+} from "./firebase-config.js";
+
+
+// ==========================================
+// OBSERVER X
+// PHASE 8.5.6
+// LIVE KILL FEED MONITOR
+// ==========================================
+
+const app = getApps().length
+    ? getApp()
+    : initializeApp(firebaseConfig);
+
+const db = getDatabase(app);
+
+const matchPath = `matches/${MATCH_ID}`;
+
+const HEARTBEAT_TIMEOUT = 8000;
+
+const RECOGNITION_TIMEOUT = 6000;
+
+const HISTORY_LIMIT = 20;
+
+const RENDER_INTERVAL = 500;
+
+
+let engine = {};
+
+let teams = {
+    teamA: {},
+    teamB: {}
+};
+
+let killEvents = [];
+
+let databaseConnected = false;
+
+let serverOffset = 0;
+
+let mounted = false;
+
+let lastRosterSignature = "";
+
+let lastHistorySignature = "";
+
+
+// ==========================================
+// UTILITIES
+// ==========================================
+
+function object(value) {
+
+    return value && typeof value === "object"
+        ? value
+        : {};
+
+}
+
+function number(value, fallback = 0) {
+
+    const result = Number(value);
+
+    return Number.isFinite(result)
+        ? result
+        : fallback;
+
+}
+
+function now() {
+
+    return Date.now() + serverOffset;
+
+}
+
+function fresh(timestamp, timeout) {
+
+    const value = Number(timestamp);
+
+    if (!Number.isFinite(value) || value <= 0) {
+
+        return false;
+
+    }
+
+    const age = now() - value;
+
+    return age >= -3000 && age < timeout;
+
+}
+
+function element(id) {
+
+    return document.getElementById(id);
+
+}
+
+function setText(id, value, tone = "") {
+
+    const target = element(id);
+
+    if (!target) return;
+
+    target.textContent = String(value);
+
+    target.dataset.tone = tone;
+
+}
+
+function create(tag, className, text = "") {
+
+    const target = document.createElement(tag);
+
+    if (className) {
+
+        target.className = className;
+
+    }
+
+    target.textContent = text;
+
+    return target;
+
+}
+
+function formatTime(timestamp) {
+
+    const value = Number(timestamp);
+
+    if (!Number.isFinite(value) || value <= 0) {
+
+        return "--:--:--";
+
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return "--:--:--";
+
+    }
+
+    return date.toLocaleTimeString("ja-JP", {
+
+        hour: "2-digit",
+
+        minute: "2-digit",
+
+        second: "2-digit",
+
+        hour12: false
+
+    });
+
+}
+
+function confidence(value) {
+
+    const result = Number(value);
+
+    if (!Number.isFinite(result)) {
+
+        return "--";
+
+    }
+
+    return `${Math.max(
+        0,
+        Math.min(100, result)
+    ).toFixed(1)}%`;
+
+}
+
+
+// ==========================================
+// CREATE MONITOR
+// ==========================================
+
+function mountPanel() {
+
+    if (mounted) return true;
+
+    const parent = element("p81Panel");
+
+    if (!parent) return false;
+
+    const panel = document.createElement("section");
+
+    panel.id = "p856Panel";
+
+    panel.innerHTML = `
+
+        <div class="p856-header">
+
+            <div>
+
+                <div class="p856-kicker">
+                    OBSERVER X / AUTO ENGINE
+                </div>
+
+                <h3>LIVE KILL FEED MONITOR</h3>
+
+            </div>
+
+            <span class="p856-version">
+                8.5.6
+            </span>
+
+        </div>
+
+        <div id="p856Connection"
+             class="p856-connection">
+
+            CONNECTING
+
+        </div>
+
+        <div class="p856-grid">
+
+            ${metric("Sync", "SYNC STATUS")}
+
+            ${metric("Registry", "PLAYER REGISTRY")}
+
+            ${metric("Recognition", "RECOGNITION")}
+
+            ${metric("Confidence", "CONFIDENCE")}
+
+            ${metric("Templates", "TEMPLATES")}
+
+            ${metric("Rows", "ACTIVE ROWS")}
+
+            ${metric("Queue", "SYNC QUEUE")}
+
+            ${metric("Dropped", "DROPPED EVENTS")}
+
+        </div>
+
+        <div class="p856-section">
+
+            <div class="p856-section-title">
+                PLAYER REGISTRY
+            </div>
+
+            <div id="p856Roster"
+                 class="p856-roster">
+            </div>
+
+            <div id="p856RosterNote"
+                 class="p856-note">
+            </div>
+
+        </div>
+
+        <div class="p856-section">
+
+            <div class="p856-section-title">
+                EVENT DETECTION
+            </div>
+
+            <div class="p856-grid p856-grid-three">
+
+                ${metric("EventId", "EVENT ID")}
+
+                ${metric("Duplicates", "DUPLICATES")}
+
+                ${metric("Rejected", "REJECTED")}
+
+                ${metric("Pending", "PENDING")}
+
+                ${metric("Unresolved", "UNRESOLVED")}
+
+                ${metric("HistoryCount", "HISTORY")}
+
+            </div>
+
+            <div class="p856-detail">
+
+                <span>EVENT STATE</span>
+
+                <strong id="p856EventState">--</strong>
+
+            </div>
+
+            <div class="p856-detail">
+
+                <span>LAST SYNC</span>
+
+                <strong id="p856LastSync">--</strong>
+
+            </div>
+
+            <div class="p856-detail">
+
+                <span>REASON</span>
+
+                <strong id="p856Reason">--</strong>
+
+            </div>
+
+        </div>
+
+        <div class="p856-section">
+
+            <div class="p856-history-header">
+
+                <div class="p856-section-title">
+
+                    RECENT KILL EVENTS
+
+                </div>
+
+                <span id="p856HistoryLabel">
+
+                    LATEST 20
+
+                </span>
+
+            </div>
+
+            <div id="p856History"
+                 class="p856-history">
+            </div>
+
+        </div>
+
+        <div class="p856-footer">
+
+            MONITOR ONLY —
+            KDA AUTO UPDATE DISABLED
+
+        </div>
+
+    `;
+
+    parent.appendChild(panel);
+
+    mounted = true;
+
+    render();
+
+    return true;
+
+}
+
+function metric(id, label) {
+
+    return `
+
+        <div class="p856-metric">
+
+            <span>${label}</span>
+
+            <strong id="p856${id}">--</strong>
+
+        </div>
+
+    `;
+
+}
+
+
+// ==========================================
+// PLAYER ROSTER
+// ==========================================
+
+function getPlayer(teamKey, index) {
+
+    const team = object(teams[teamKey]);
+
+    const players = object(team.players);
+
+    return object(players[index]);
+
+}
+
+function renderRoster(registry, registryFresh) {
+
+    const container = element("p856Roster");
+
+    if (!container) return;
+
+    const signature = JSON.stringify({
+
+        teams,
+
+        registryFresh,
+
+        revision: registry.revision,
+
+        state: registry.state
+
+    });
+
+    if (signature === lastRosterSignature) {
+
+        return;
+
+    }
+
+    lastRosterSignature = signature;
+
+    container.replaceChildren();
+
+    for (const teamKey of ["teamA", "teamB"]) {
+
+        const team = object(teams[teamKey]);
+
+        const column = create(
+            "div",
+            "p856-team"
+        );
+
+        column.dataset.team = teamKey;
+
+        const title = create(
+
+            "div",
+
+            "p856-team-title",
+
+            team.name || (
+                teamKey === "teamA"
+                    ? "TEAM A"
+                    : "TEAM B"
+            )
+
+        );
+
+        column.appendChild(title);
+
+        for (let index = 0; index < 5; index++) {
+
+            const player = getPlayer(
+                teamKey,
+                index
+            );
+
+            const name = typeof player.name === "string"
+                ? player.name.trim()
+                : "";
+
+            const registered = Boolean(name);
+
+            const row = create(
+                "div",
+                "p856-player"
+            );
+
+            const dot = create(
+                "span",
+                "p856-player-dot"
+            );
+
+            dot.dataset.state = registered
+                ? "registered"
+                : "empty";
+
+            const info = create(
+                "div",
+                "p856-player-info"
+            );
+
+            const playerName = create(
+
+                "strong",
+
+                "p856-player-name",
+
+                name || "NOT REGISTERED"
+
+            );
+
+            const agent = create(
+
+                "span",
+
+                "p856-player-agent",
+
+                player.agent || "--"
+
+            );
+
+            const playerId = create(
+
+                "span",
+
+                "p856-player-id",
+
+                `${teamKey}_${index}`
+
+            );
+
+            info.append(
+                playerName,
+                agent,
+                playerId
+            );
+
+            row.append(dot, info);
+
+            column.appendChild(row);
+
+        }
+
+        container.appendChild(column);
+
+    }
+
+    setText(
+
+        "p856RosterNote",
+
+        registryFresh
+
+            ? "ENGINE REGISTRY: "
+                + (registry.state || "WAITING")
+
+            : "ROSTER DISPLAY ONLY / ENGINE NOT VERIFIED",
+
+        registryFresh ? "green" : "yellow"
+
+    );
+
+}
+
+
+// ==========================================
+// KILL EVENT HISTORY
+// ==========================================
+
+function teamClass(playerId) {
+
+    if (typeof playerId !== "string") {
+
+        return "";
+
+    }
+
+    if (playerId.startsWith("teamA_")) {
+
+        return "p856-team-a";
+
+    }
+
+    if (playerId.startsWith("teamB_")) {
+
+        return "p856-team-b";
+
+    }
+
+    return "";
+
+}
+
+function renderHistory(registry, registryFresh) {
+
+    const container = element("p856History");
+
+    if (!container) return;
+
+    const signature = JSON.stringify({
+
+        killEvents,
+
+        registryFresh,
+
+        revision: registry.revision
+
+    });
+
+    if (signature === lastHistorySignature) {
+
+        return;
+
+    }
+
+    lastHistorySignature = signature;
+
+    container.replaceChildren();
+
+    const events = [...killEvents]
+
+        .sort((a, b) =>
+
+            number(b.syncedAt)
+            - number(a.syncedAt)
+
+        )
+
+        .slice(0, HISTORY_LIMIT);
+
+    setText(
+
+        "p856HistoryLabel",
+
+        `${events.length} / ${HISTORY_LIMIT}`
+
+    );
+
+    if (!events.length) {
+
+        container.appendChild(
+
+            create(
+
+                "div",
+
+                "p856-empty",
+
+                "NO KILL EVENTS RECORDED"
+
+            )
+
+        );
+
+        return;
+
+    }
+
+    for (const event of events) {
+
+        const card = create(
+            "div",
+            "p856-event"
+        );
+
+        const top = create(
+            "div",
+            "p856-event-top"
+        );
+
+        const time = create(
+
+            "span",
+
+            "p856-event-time",
+
+            formatTime(
+                event.syncedAt
+                || event.detectedAt
+            )
+
+        );
+
+        const status = create(
+
+            "span",
+
+            "p856-event-status",
+
+            event.syncStatus || "UNKNOWN"
+
+        );
+
+        status.dataset.tone = (
+            event.syncStatus === "SYNCED"
+                ? "green"
+                : "yellow"
+        );
+
+        top.append(time, status);
+
+        const body = create(
+            "div",
+            "p856-event-body"
+        );
+
+        const killer = create(
+
+            "strong",
+
+            "p856-event-player "
+                + teamClass(event.killerId),
+
+            event.killerName
+                || event.killerId
+                || "UNKNOWN"
+
+        );
+
+        const action = create(
+
+            "div",
+
+            "p856-event-action",
+
+            event.actionName
+                || event.actionId
+                || "UNKNOWN"
+
+        );
+
+        const victim = create(
+
+            "strong",
+
+            "p856-event-player "
+                + teamClass(event.victimId),
+
+            event.victimName
+                || event.victimId
+                || "UNKNOWN"
+
+        );
+
+        body.append(
+            killer,
+            action,
+            victim
+        );
+
+        const bottom = create(
+            "div",
+            "p856-event-bottom"
+        );
+
+        bottom.appendChild(
+
+            create(
+
+                "span",
+
+                "",
+
+                "CONFIDENCE: "
+                    + confidence(event.confidence)
+
+            )
+
+        );
+
+        const currentRoster = (
+
+            registryFresh
+
+            && Boolean(registry.revision)
+
+            && event.rosterRevision
+                === registry.revision
+
+        );
+
+        const scope = create(
+
+            "span",
+
+            "",
+
+            !registryFresh
+
+                ? "UNVERIFIED ROSTER"
+
+                : currentRoster
+
+                    ? "CURRENT ROSTER"
+
+                    : "PREVIOUS ROSTER"
+
+        );
+
+        scope.dataset.tone = currentRoster
+            ? "green"
+            : "yellow";
+
+        bottom.appendChild(scope);
+
+        card.append(top, body, bottom);
+
+        container.appendChild(card);
+
+    }
+
+}
+
+
+// ==========================================
+// LIVE STATUS
+// ==========================================
+
+function clearRecognition() {
+
+    const ids = [
+
+        "Recognition",
+
+        "Confidence",
+
+        "Templates",
+
+        "Rows",
+
+        "EventId",
+
+        "Duplicates",
+
+        "Rejected",
+
+        "Pending",
+
+        "Unresolved",
+
+        "HistoryCount",
+
+        "EventState",
+
+        "LastSync",
+
+        "Reason"
+
+    ];
+
+    for (const id of ids) {
+
+        setText(`p856${id}`, "--");
+
+    }
+
+}
+
+function stateTone(state) {
+
+    if (["ACTIVE", "READY"].includes(state)) {
+
+        return "green";
+
+    }
+
+    if ([
+        "CONFIG_ERROR",
+        "QUEUE_OVERFLOW",
+        "OFFLINE",
+        "CAPTURE_OFFLINE"
+    ].includes(state)) {
+
+        return "red";
+
+    }
+
+    if ([
+        "STANDBY",
+        "MANUAL_PRIORITY",
+        "DISABLED"
+    ].includes(state)) {
+
+        return "gray";
+
+    }
+
+    return "yellow";
+
+}
+
+function render() {
+
+    if (!mounted) return;
+
+    const status = object(engine.status);
+
+    const settings = object(engine.settings);
+
+    const recognition = object(
+        engine.recognition
+    );
+
+    const killFeed = object(
+        recognition.killFeed
+    );
+
+    const killEvent = object(
+        recognition.killEvent
+    );
+
+    const registry = object(
+        recognition.playerRegistry
+    );
+
+    const online = (
+
+        databaseConnected
+
+        && status.online === true
+
+        && fresh(
+
+            status.lastHeartbeat,
+
+            HEARTBEAT_TIMEOUT
+
+        )
+
+    );
+
+    const registryFresh = (
+
+        online
+
+        && fresh(
+
+            registry.updatedAt,
+
+            RECOGNITION_TIMEOUT
+
+        )
+
+    );
+
+    const registered = registryFresh
+
+        ? number(registry.registeredPlayers)
+
+        : 0;
+
+    setText(
+
+        "p856Registry",
+
+        registryFresh
+            ? `${registered} / 10`
+            : "-- / 10",
+
+        registryFresh && registered === 10
+            ? "green"
+            : "yellow"
+
+    );
+
+    renderRoster(registry, registryFresh);
+
+    renderHistory(registry, registryFresh);
+
+    // ======================================
+    // OFFLINE
+    // ======================================
+
+    if (!online) {
+
+        setText(
+
+            "p856Connection",
+
+            databaseConnected
+                ? "ENGINE OFFLINE"
+                : "DATABASE DISCONNECTED",
+
+            "red"
+
+        );
+
+        setText("p856Sync", "OFFLINE", "red");
+
+        setText("p856Queue", "--");
+
+        setText("p856Dropped", "--");
+
+        clearRecognition();
+
+        return;
+
+    }
+
+    setText(
+
+        "p856Connection",
+
+        "ENGINE ONLINE / "
+            + (
+                engine.mode === "auto"
+                    ? "AUTO REQUESTED"
+                    : "MANUAL"
+            ),
+
+        "green"
+
+    );
+
+    // ======================================
+    // MANUAL PRIORITY
+    // ======================================
+
+    if (engine.mode !== "auto") {
+
+        setText(
+
+            "p856Sync",
+
+            "MANUAL PRIORITY",
+
+            "gray"
+
+        );
+
+        setText("p856Queue", "--");
+
+        setText("p856Dropped", "--");
+
+        clearRecognition();
+
+        return;
+
+    }
+
+    // ======================================
+    // FEATURE DISABLED
+    // ======================================
+
+    if (settings.killFeed === false) {
+
+        setText(
+
+            "p856Sync",
+
+            "DISABLED",
+
+            "gray"
+
+        );
+
+        setText("p856Queue", "--");
+
+        setText("p856Dropped", "--");
+
+        clearRecognition();
+
+        return;
+
+    }
+
+    // ======================================
+    // AUTO ARMING
+    // ======================================
+
+    if (status.activeMode !== "auto") {
+
+        setText(
+
+            "p856Sync",
+
+            "WAITING FOR AUTO",
+
+            "yellow"
+
+        );
+
+        setText("p856Queue", "--");
+
+        setText("p856Dropped", "--");
+
+        clearRecognition();
+
+        return;
+
+    }
+
+    // ======================================
+    // SYNC STATUS
+    // ======================================
+
+    const syncState = (
+
+        status.killFeedSync || "WAITING"
+
+    );
+
+    setText(
+
+        "p856Sync",
+
+        syncState,
+
+        stateTone(syncState)
+
+    );
+
+    setText(
+
+        "p856Queue",
+
+        number(status.killFeedQueue),
+
+        number(status.killFeedQueue) > 0
+            ? "yellow"
+            : "green"
+
+    );
+
+    setText(
+
+        "p856Dropped",
+
+        number(status.killFeedDropped),
+
+        number(status.killFeedDropped) > 0
+            ? "red"
+            : "gray"
+
+    );
+
+    // ======================================
+    // STALE RECOGNITION
+    // ======================================
+
+    const feedFresh = fresh(
+
+        killFeed.updatedAt,
+
+        RECOGNITION_TIMEOUT
+
+    );
+
+    const eventFresh = fresh(
+
+        killEvent.updatedAt,
+
+        RECOGNITION_TIMEOUT
+
+    );
+
+    if (!feedFresh || !eventFresh) {
+
+        clearRecognition();
+
+        if (syncState === "ACTIVE") {
+
+            setText(
+
+                "p856Sync",
+
+                "STALE DATA",
+
+                "yellow"
+
+            );
+
+        }
+
+        return;
+
+    }
+
+    // ======================================
+    // ROSTER SAFETY
+    // ======================================
+
+    if (
+
+        !registryFresh
+
+        || killFeed.rosterRevision
+            !== registry.revision
+
+    ) {
+
+        clearRecognition();
+
+        setText(
+
+            "p856Sync",
+
+            "WAITING FOR REGISTRY",
+
+            "yellow"
+
+        );
+
+        return;
+
+    }
+
+    // ======================================
+    // RECOGNITION METRICS
+    // ======================================
+
+    const feedState = (
+        killFeed.state || "UNKNOWN"
+    );
+
+    const eventState = (
+        killEvent.state || "UNKNOWN"
+    );
+
+    setText(
+
+        "p856Recognition",
+
+        feedState,
+
+        stateTone(feedState)
+
+    );
+
+    setText(
+
+        "p856Confidence",
+
+        number(killFeed.rowCount) > 0
+            ? confidence(killFeed.confidence)
+            : "--",
+
+        "cyan"
+
+    );
+
+    setText(
+
+        "p856Templates",
+
+        number(killFeed.templateCount)
+
+    );
+
+    setText(
+
+        "p856Rows",
+
+        number(killFeed.rowCount)
+
+    );
+
+    setText(
+
+        "p856EventId",
+
+        number(killEvent.eventId),
+
+        "cyan"
+
+    );
+
+    setText(
+
+        "p856Duplicates",
+
+        number(killEvent.duplicateCount),
+
+        "yellow"
+
+    );
+
+    setText(
+
+        "p856Rejected",
+
+        number(killEvent.rejectedCount)
+
+    );
+
+    setText(
+
+        "p856Pending",
+
+        number(killEvent.pendingRows)
+
+    );
+
+    setText(
+
+        "p856Unresolved",
+
+        number(killFeed.unresolvedRows),
+
+        "yellow"
+
+    );
+
+    setText(
+
+        "p856HistoryCount",
+
+        number(killEvent.historyCount)
+
+    );
+
+    setText(
+
+        "p856EventState",
+
+        eventState,
+
+        stateTone(eventState)
+
+    );
+
+    setText(
+
+        "p856LastSync",
+
+        formatTime(killFeed.updatedAt)
+
+    );
+
+    setText(
+
+        "p856Reason",
+
+        killFeed.reason || "WAITING"
+
+    );
+
+}
+
+
+// ==========================================
+// FIREBASE LISTENERS
+// ==========================================
+
+function initialize() {
+
+    onValue(
+
+        ref(db, ".info/connected"),
+
+        snapshot => {
+
+            databaseConnected = (
+                snapshot.val() === true
+            );
+
+            render();
+
+        }
+
+    );
+
+    onValue(
+
+        ref(db, ".info/serverTimeOffset"),
+
+        snapshot => {
+
+            serverOffset = number(
+                snapshot.val()
+            );
+
+        }
+
+    );
+
+    // Read only the required engine nodes.
+    // Do not subscribe to the entire event history.
+
+    for (const key of [
+
+        "mode",
+
+        "settings",
+
+        "status",
+
+        "recognition"
+
+    ]) {
+
+        onValue(
+
+            ref(
+                db,
+                `${matchPath}/autoEngine/${key}`
+            ),
+
+            snapshot => {
+
+                engine[key] = snapshot.val();
+
+                render();
+
+            },
+
+            error => {
+
+                console.error(
+                    "P856 ENGINE READ ERROR",
+                    key,
+                    error
+                );
+
+                delete engine[key];
+
+                render();
+
+            }
+
+        );
+
+    }
+
+    for (const teamKey of ["teamA", "teamB"]) {
+
+        onValue(
+
+            ref(db, `${matchPath}/${teamKey}`),
+
+            snapshot => {
+
+                teams[teamKey] = object(
+                    snapshot.val()
+                );
+
+                render();
+
+            },
+
+            error => {
+
+                console.error(
+                    "P856 ROSTER READ ERROR",
+                    error
+                );
+
+                teams[teamKey] = {};
+
+                render();
+
+            }
+
+        );
+
+    }
+
+    const historyQuery = query(
+
+        ref(
+            db,
+            `${matchPath}/autoEngine/killEvents`
+        ),
+
+        orderByChild("syncedAt"),
+
+        limitToLast(HISTORY_LIMIT)
+
+    );
+
+    onValue(
+
+        historyQuery,
+
+        snapshot => {
+
+            const events = [];
+
+            snapshot.forEach(child => {
+
+                const event = child.val();
+
+                if (
+
+                    event
+
+                    && typeof event === "object"
+
+                ) {
+
+                    events.push(event);
+
+                }
+
+            });
+
+            killEvents = events;
+
+            render();
+
+        },
+
+        error => {
+
+            console.error(
+                "P856 HISTORY READ ERROR",
+                error
+            );
+
+            killEvents = [];
+
+            render();
+
+        }
+
+    );
+
+    setInterval(
+        render,
+        RENDER_INTERVAL
+    );
+
+}
+
+
+// ==========================================
+// STARTUP
+// ==========================================
+
+function start() {
+
+    if (!mountPanel()) {
+
+        const observer = new MutationObserver(
+            () => {
+
+                if (mountPanel()) {
+
+                    observer.disconnect();
+
+                }
+
+            }
+        );
+
+        observer.observe(
+
+            document.body,
+
+            {
+
+                childList: true,
+
+                subtree: true
+
+            }
+
+        );
+
+    }
+
+    initialize();
+
+    console.log(
+
+        "OBSERVER X PHASE 8.5.6",
+        "LIVE KILL FEED MONITOR READY"
+
+    );
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        start,
+        { once: true }
+    );
+
+} else {
+
+    start();
+
+}
